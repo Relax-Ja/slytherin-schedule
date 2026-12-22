@@ -1,5 +1,6 @@
 const DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'], KEY = 'slyth-sched-v2';
 const IC = { chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>', pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>', star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4 6.3 20.5l1.2-6.4L2.8 9.6l6.4-.9z"/></svg>' };
+const ICU = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const W0 = new Date(2026, 10, 16), dnum = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - W0) / 864e5), MN = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 let wk = Math.min(15, Math.max(1, Math.floor(dnum(new Date()) / 7) + 1));
 const rng = () => { const a = new Date(2026, 10, 16 + (wk - 1) * 7), b = new Date(2026, 10, 22 + (wk - 1) * 7); return `${a.getDate()} ${MN[a.getMonth()]} – ${b.getDate()} ${MN[b.getMonth()]} ${b.getFullYear() + 543}` };
@@ -39,7 +40,7 @@ function home() {
         h += `<tr><td class="yr${y == MY ? ' my' : ''}">ปี ${y}</td>`;
         for (let d = 0; d < 7; d++) {
             const l = D[y].filter(x => x.day == d && x.wk == wk && (!flt || x.subject == flt)).sort(sortT);
-            h += `<td class="${d == t ? 'today' : ''}">${l.map(x => `<div class="chip${past(x) ? ' past' : ''}${x.cancel ? ' cx' : ''}" data-id="${x.id}" data-y="${y}" style="border-left-color:${col(x.subject)}"><div class="cs">${esc(x.subject)}</div>${(x.topic || x.major) ? `<div class="ct">${esc(x.topic || x.major)}</div>` : ''}<div class="cm">${esc(x.time.split('-')[0].trim())}</div>${x.cancel ? '<div class="cxl">ยกเลิกคลาส</div>' : ''}</div>`).join('')}<button class="addc" data-ac="${y}:${d}" title="เพิ่มคลาส">+</button></td>`
+            h += `<td class="${d == t ? 'today' : ''}">${l.map(x => `<div class="chip ${tp(x.type) == 'คลาสรอง' ? 't-sec' : 't-main'}${past(x) ? ' past' : ''}${x.cancel ? ' cx' : ''}" data-id="${x.id}" data-y="${y}"><div class="cs">${esc(x.subject)}</div>${(x.topic || x.major) ? `<div class="ct">${esc(x.topic || x.major)}</div>` : ''}<div class="cm">${esc(x.time.split('-')[0].trim())}</div>${x.cancel ? '<div class="cxp">ยกเลิกคลาส</div>' : ''}</div>`).join('')}<button class="addc" data-ac="${y}:${d}" title="เพิ่มคลาส">+</button></td>`
         } h += '</tr>'
     }
 
@@ -48,7 +49,7 @@ function home() {
     let m = `<div class="mday"><div class="mchips">${DAYS.map((d, i) => `<div class="mchip${i == mdi ? ' on' : ''}${i == t ? ' td' : ''}" data-md="${i}"><small>${SD[i]}</small><b>${new Date(2026, 10, 16 + (wk - 1) * 7 + i).getDate()}</b></div>`).join('')}</div><h2 class="mh">วัน${DAYS[mdi]}</h2>`;
     for (const y of YS()) {
         const l = D[y].filter(x => x.day == mdi && x.wk == wk && (!flt || x.subject == flt)).sort(sortT);
-        m += `<div class="mrow${y == MY ? ' my' : ''}"><div class="myr">ปี ${y}${y == MY ? ' ★' : ''}</div><div class="mcl">${l.length ? l.map(x => `<div class="chip${past(x) ? ' past' : ''}${x.cancel ? ' cx' : ''}" data-id="${x.id}" data-y="${y}" style="border-left-color:${col(x.subject)}"><div class="cs">${esc(x.subject)}</div>${(x.topic || x.major) ? `<div class="ct">${esc(x.topic || x.major)}</div>` : ''}<div class="cm">${esc(x.time.split('-')[0].trim())}</div>${x.cancel ? '<div class="cxl">ยกเลิกคลาส</div>' : ''}</div>`).join('') : '<div class="empty">ไม่มีเรียน</div>'}</div><button class="ra" data-ac="${y}:${mdi}" aria-label="เพิ่มคลาส ปี ${y}">＋</button></div>`
+        m += `<div class="mrow${y == MY ? ' my' : ''}"><div class="myr">ปี ${y}${y == MY ? ' ★' : ''}</div><div class="mcl">${l.length ? l.map(x => `<div class="chip ${tp(x.type) == 'คลาสรอง' ? 't-sec' : 't-main'}${past(x) ? ' past' : ''}${x.cancel ? ' cx' : ''}" data-id="${x.id}" data-y="${y}"><div class="cs">${esc(x.subject)}</div>${(x.topic || x.major) ? `<div class="ct">${esc(x.topic || x.major)}</div>` : ''}<div class="cm">${esc(x.time.split('-')[0].trim())}</div>${x.cancel ? '<div class="cxp">ยกเลิกคลาส</div>' : ''}</div>`).join('') : '<div class="empty">ไม่มีเรียน</div>'}</div><button class="ra" data-ac="${y}:${mdi}" aria-label="เพิ่มคลาส ปี ${y}">＋</button></div>`
     }
     $('#m').innerHTML = h + '</table></div>' + m + '</div>'
 }
@@ -66,7 +67,7 @@ function homeOld() {
 
 function sched() {
     let h = wbar() + `<div class="tabs">${DAYS.map((n, i) => `<div class="tab ${i == dayi ? 'on' : ''}" data-d="${i}">${n}</div>`).join('')}</div>
-<div class="tabs ytabs">${(yOpen ? [1, 2, 3, 4, 5, 6, 7] : [year]).map(y => `<div class="tab ${y == year ? 'on' : ''}${y != year ? ' pop' : ''}" ${y == year ? `data-ym="1" role="button" aria-label="เลือกชั้นปี" aria-expanded="${yOpen ? 'true' : 'false'}"` : `data-y="${y}" style="animation-delay:${(y - 1) * 45}ms"`}>${STARB(y)}ชั้นปี ${y}${y == year ? `<span class="pcv${yOpen ? ' open' : ''}">${IC.right}</span>` : ''}</div>`).join('')}</div>
+<div class="tabs ytabs">${(yOpen ? [1, 2, 3, 4, 5, 6, 7] : [year]).map((y, i) => { const cur = y == year; return `<div class="ybtn${cur ? ' on' : ' pop'}" ${cur ? 'data-ym="1" role="button" aria-haspopup="listbox" aria-expanded="' + (yOpen ? 'true' : 'false') + '"' : `data-y="${y}" style="animation-delay:${i * 45}ms"`}>${STARB(y)}<span>ชั้นปี ${y}</span>${cur ? `<span class="ycv${yOpen ? ' up' : ''}">${IC.right}</span>` : ''}</div>` }).join('')}</div>
 <div class="bar"><div class="sub" style="margin:0"><span class="ed-only">แตะ ✎ เพื่อแก้ไข · </span>แตะรูปเพื่อซูม · ปัดซ้าย-ขวาเพื่อเปลี่ยนวัน</div><div style="display:flex;gap:8px"><button id="exp">บันทึกตาราง</button></div></div>
 <div id="sched" style="padding:0"><h1 style="margin-bottom:12px">ชั้นปี ${year} · วัน${DAYS[dayi]}</h1>`;
     const l = D[year].filter(x => x.day == dayi && x.wk == wk).sort(sortT);
@@ -76,9 +77,9 @@ function sched() {
 }
 const tp = t => t == 'คลาสรอง' || t == 'วิชารอง' ? 'คลาสรอง' : 'คลาสหลัก';
 const fmtD = d => { const m = new Date(2026, 10, 16 + (wk - 1) * 7 + d); return `${m.getDate()}/${m.getMonth() + 1}/${m.getFullYear() + 543}` };
-const card = x => `<div class="card${past(x) ? ' past' : ''}${x.cancel ? ' cx' : ''}" data-id="${x.id}"${past(x) || x.cancel ? '' : ` style="border-left-color:${scol(x.subject)}"`}>${x.cancel ? '<img class="cstamp" src="assets/cancel-stamp.png" alt="ยกเลิกคลาส">' : ''}<button class="rb" aria-label="แก้ไขรายการ">✎</button><div class="cl"><span class="badge">${esc(tp(x.type))}</span>
-<div class="ln"><b>วิชา :</b> <span class="cxs">${esc(x.subject)}${x.major ? ` (เอก : ${esc(x.major)})` : ''}</span></div>${x.topic ? `<div class="ln"><b>หัวข้อ :</b> ${esc(x.topic)}</div>` : ''}
-<div class="ln"><b>เวลา :</b> <span class="cxs">${esc(x.time) || '-'}</span></div><div class="ln"><b>วันที่ :</b> ${fmtD(x.day)}</div>
+const card = x => `<div class="card ${tp(x.type) == 'คลาสรอง' ? 't-sec' : 't-main'}${past(x) ? ' past' : ''}${x.cancel ? ' cx' : ''}" data-id="${x.id}"><button class="rb" aria-label="แก้ไขรายการ">✎</button>${x.cancel ? '<img class="stamp" src="assets/cancel-stamp.png" alt="ยกเลิกคลาส">' : ''}<div class="cl"><div class="tyrow ${tp(x.type) == 'คลาสรอง' ? 'sec' : 'main'}"><span class="badge">${esc(tp(x.type))}</span></div>
+<div class="ln"><b>วิชา :</b> <span class="${x.cancel ? 'stk' : ''}">${esc(x.subject)}</span>${x.major ? ` (เอก : ${esc(x.major)})` : ''}</div>${x.topic ? `<div class="ln"><b>หัวข้อ :</b> ${esc(x.topic)}</div>` : ''}
+<div class="ln"><b>เวลา :</b> <span class="${x.cancel ? 'stk' : ''}">${esc(x.time) || '-'}</span></div><div class="ln"><b>วันที่ :</b> ${fmtD(x.day)}</div>
 <div class="ln"><b>หมายเหตุ :</b> ${esc(x.note) || '-'}</div></div>
 <div class="cr"><div class="ln"><b>สอนโดย :</b> ${esc(x.teacher) || '-'}</div><div class="ln"><b>สถานที่ :</b> ${esc(x.loc) || '-'}${x.loc ? `<button class="rtb" data-rt="${esc(x.loc)}">${IC.pin}<span>ดูเส้นทาง</span></button>` : ''}</div>
 ${x.imgs.length ? `<div class="thumbs">${x.imgs.map((s, i) => `<img src="${s}" alt="รูปสถานที่ ${i + 1}" onerror="imgErr(this)" data-zoom="${x.id}:${i}">`).join('')}</div>` : ''}</div></div>`;
@@ -99,7 +100,7 @@ function search(t) {
     let r = all.filter(a => a[2].includes(whole));
     if (!r.length && toks.length > 1) r = all.filter(a => toks.every(k => a[2].includes(k)));
     r = r.map(a => [a[0], a[1]]);
-    $('#m').innerHTML = `<h1>ผลการค้นหา “${esc(t)}”</h1><div class="sub">พบ ${r.length} รายการ</div>` + r.map(([y, x]) => `<div class="res" data-go="${y}" data-gw="${x.wk}"><b>สัปดาห์ที่ ${x.wk} · ปี ${y} · ${DAYS[x.day]} ${esc(x.time)}</b><div>${esc(x.subject)} ${esc(x.topic || x.major)} — ${esc(x.teacher)} (${esc(x.loc)})</div></div>`).join('')
+    $('#m').innerHTML = `<h1>ผลการค้นหา “${esc(t)}”</h1><div class="sub">พบ ${r.length} รายการ</div>` + r.map(([y, x]) => `<div class="res" data-go="${y}" data-gw="${x.wk}"><b>สัปดาห์ที่ ${x.wk} · ปี ${y} · ${DAYS[x.day]} ${esc(x.time)}</b><div>${x.cancel ? '❌ ยกเลิกคลาส · ' : ''}${esc(x.subject)} ${esc(x.topic || x.major)} — ${esc(x.teacher)} (${esc(x.loc)})</div></div>`).join('')
 }
 
 function render() {
@@ -112,7 +113,7 @@ $('#q').oninput = render;
 
 const SUBJ = ['🦸‍♂️ แปลงกาย', '💀 ป้องกันตัวจากศาสตร์มืด', '🧹 การบิน', '🔷 อักษรรูน', '🧙‍♂️ เวทมนตร์คาถา', '⚗️ เล่นแร่แปรธาตุ', '🫖 ปรุงยา', '🦁 มักเกิ้ลศึกษา', '🌿 สมุนไพรศาสตร์', '🦎 สัตว์วิเศษวิทยา', '📜 ประวัติศาสตร์เวทมนตร์', '🔮 พยากรณ์ศาสตร์', '🔢 ตัวเลขมหัศจรรย์', '🌙 ดาราศาสตร์'];
 let tmp = [];
-const tm = () => { const on = isAs($('#f_subject').value); $('#f_major').style.display = $('#l_major').style.display = on ? '' : 'none' };
+const tm = () => { $('#fw_major').style.display = isAs($('#f_subject').value) ? '' : 'none' };
 $('#f_subject').onchange = () => { tnew('subject'); tm(); tdel('subject') }; $('#f_teacher').onchange = () => { tnew('teacher'); tdel('teacher') };
 const TEACHERS = ['Prof. Champius Serpentyne', 'Prof. Sylvan Amberline', 'Prof. Caroline Celeste Hestia', 'Prof. Aveline Capella Ravenshire', 'Prof. Eloise Serpentyne', 'Prof. Evelina Mireille Valen', 'Prof. Celestina White Chamberlain', 'Prof. Anais Selene De La Foret', 'Prof. Elise Selene De La Foret', 'Prof. Obsidrian Berkeley Leverett', 'Prof. Clint Alaric Gillard', 'Prof. Brett Weisenhorn', 'Prof. Pendragon Pesentria', 'Prof. Lokasunder De Gauvain', 'Prof. Maximilian Geminiolus', 'Prof. Matthew David William', 'Prof. Liliane Renée Blanchet', 'Prof. Sintier De Lunala', 'Prof. Alaric Greewell Haywood', 'Prof. Grant May Starr', 'Prof. Elody Moon Alberius', 'Prof. Chul Kim', 'Prof. Equinoctes Earnest Powell', 'Prof. Estelle Khione Chernyavskaya', 'Prof. Lythius Ivanov Zirkov', 'Prof. Mimimo Lumine Kaze']; const NEWT = TEACHERS.slice(13, 19), NEWT2 = TEACHERS.slice(19);
 const OKEY = 'slyth-opts', EMP = { subject: '— เลือกวิชา —', teacher: '— ไม่ระบุ —' }; let OPTS = { subject: [...SUBJ], teacher: [...TEACHERS] };
@@ -124,17 +125,17 @@ const tdel = k => { $('#f_' + k + '_del').style.display = 'none'; cdRefresh(k) }
 const tnew = k => { const e = $('#f_' + k + '_new'); e.style.display = $('#f_' + k).value == '__new' ? '' : 'none'; if (e.style.display === '') e.focus() };
 function openEd(item, day) {
     editing = item; tmp = item ? [...item.imgs] : [];
-    cdOpen = ''; fillSel('subject', item && item.subject); fillSel('teacher', item && item.teacher);
+    cdOpen = ''; cdNone.subject = 0; cdNone.teacher = item && !item.teacher ? 1 : 0; fillSel('subject', item && item.subject); fillSel('teacher', item && item.teacher);
     $('#f_day').innerHTML = DAYS.map((d, i) => `<option value="${i}">${d}</option>`).join('');
-    $('#et').textContent = item ? (page == 'home' ? 'แก้ไขวิชารายสัปดาห์' : 'แก้ไขรายการ') : 'เพิ่มรายการ';
+    $('#et').textContent = item ? (page == 'home' ? 'แก้ไขวิชารายสัปดาห์' : 'แก้ไขรายการ') : 'เพิ่มรายการ'; $('#est').textContent = item ? 'แก้ไขข้อมูลแล้วกดบันทึก' : 'กรอกข้อมูลให้ครบถ้วน เพื่อเพิ่มรายการใหม่'; $('#b_save_t').textContent = item ? 'บันทึก' : 'เพิ่มรายการ'; $('#b_save_i').setAttribute('href', item ? '#i-check' : '#i-plus');
     $('#f_day').value = item ? item.day : day;
     ['time', 'subject', 'topic', 'teacher', 'loc', 'note'].forEach(k => $('#f_' + k).value = item ? item[k] : ''); $('#f_major').value = item ? item.major || '' : ''; tm();['subject', 'teacher'].forEach(k => { $('#f_' + k + '_new').value = ''; tnew(k) });
-    $('#f_years').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(y => `<label class="yc"><input type="checkbox" value="${y}" ${y == year ? 'checked' : ''}>ปี ${y}</label>`).join('');
-    $('#f_cancel').checked = !!(item && item.cancel); $('#cxrow').style.display = item ? '' : 'none'; $('#f_type').value = tp(item && item.type);['type', 'topic', 'teacher', 'loc', 'note'].forEach(k => { const e = $('#f_' + k); e.style.display = ''; e.previousElementSibling.style.display = '' }); $('#pv').style.display = '';
-    $('#f_rep').innerHTML = `<option value="one">เฉพาะสัปดาห์ที่ ${wk}</option><option value="all">ทุกสัปดาห์ ตั้งแต่สัปดาห์ที่ ${wk} ถึง 15</option>`; $('#f_rep').style.display = item ? 'none' : ''; $('#f_rep').previousElementSibling.style.display = item ? 'none' : '';
+    ydMulti = 0; ydMultiUi(); ydRender(item ? [year] : [1]); ydClose();
+    $('#f_type').value = tp(item && item.type);['type', 'topic', 'teacher', 'loc', 'note'].forEach(k => $('#fw_' + k).style.display = ''); $('#pv').style.display = '';
+    $('#f_rep').innerHTML = `<option value="one">เฉพาะสัปดาห์ที่ ${wk}</option><option value="all">ทุกสัปดาห์ ตั้งแต่สัปดาห์ที่ ${wk} ถึง 15</option>`; $('#fw_rep').style.display = item ? 'none' : ''; $('#row_rn').className = 'frow ' + (item ? 'one' : 'g2');
     $('#b_del').style.display = item ? '' : 'none'; $('#b_del').textContent = 'ลบ'; delete $('#b_del').dataset.c; pv();
-    if (item && page == 'home') { ['type', 'topic', 'teacher', 'loc', 'note', 'major'].forEach(k => { const e = $('#f_' + k); e.style.display = 'none'; e.previousElementSibling.style.display = 'none' }); $('#pv').style.display = 'none' }
-    ['subject', 'teacher'].forEach(tdel); $('#ed').classList.add('on')
+    if (item && page == 'home') { ['type', 'topic', 'teacher', 'loc', 'note', 'major'].forEach(k => $('#fw_' + k).style.display = 'none'); $('#pv').style.display = 'none' }
+    ['subject', 'teacher'].forEach(tdel); noteCnt(); { const lg = document.querySelector('header .logo'); if (lg) $('#ed_crest').src = lg.src } $('#f_cancel').checked = !!(item && item.cancel); $('#fw_cancel').style.display = item ? '' : 'none'; $('#ed').classList.add('on')
 }
 function pv() { $('#pv').innerHTML = tmp.map(s => `<div><img src="${s}"></div>`).join('') }
 $('#pv').onclick = e => { if (e.target.dataset.rm != null) { tmp.splice(e.target.dataset.rm, 1); pv() } };
@@ -178,12 +179,27 @@ $('#pa_file').onchange = async e => { const f = e.target.files[0]; if (!f) retur
 $('#pa_cancel').onclick = () => { $('#pa').classList.remove('on'); paImg = ''; paEdit = -1; if (rtBack) { const b = rtBack; rtBack = ''; openRT(b) } };
 $('#pa_save').onclick = () => { const n = $('#pa_name').value.trim(); if (!n) { toast('กรุณากรอกชื่อสถานที่'); return } if (paEdit >= 0 && PL[paEdit]) { const on = PL[paEdit].name, oi = PL[paEdit].img; for (let y = 1; y <= 7; y++)D[y].forEach(x => { if (x.loc == on) { x.loc = n; x.imgs = (x.imgs || []).map(s => s == oi ? paImg : s) } }); save(); if ($('#f_loc').value == on) { $('#f_loc').value = n; tmp = tmp.map(s => s == oi ? paImg : s); pv() } PL[paEdit].name = n; PL[paEdit].img = paImg; PL[paEdit].route = $('#pa_route').value.trim(); PL[paEdit].rimgs = [...paR]; toast('แก้ไขสถานที่แล้ว') } else PL.push({ id: Date.now(), name: n, img: paImg, route: $('#pa_route').value.trim(), rimgs: [...paR] }); paEdit = -1; savePL(); $('#pa').classList.remove('on'); paImg = ''; renderPL(); render(); if (rtBack) { rtBack = ''; openRT(n) } };
 const shrink = f => new Promise(res => { const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => { const k = Math.min(1, 1000 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)) }; i.src = r.result }; r.readAsDataURL(f) });
-$('#b_cancel').onclick = () => $('#ed').classList.remove('on');
+$('#b_cancel').onclick = () => $('#ed').classList.remove('on'); $('#b_x').onclick = () => $('#ed').classList.remove('on');
+let ydMulti = 0;
+const ydVals = () => [...document.querySelectorAll('#f_years input:checked')].map(i => +i.value);
+const ydLabel = () => { const v = ydVals(); $('#ydd_t').textContent = !v.length ? 'เลือกชั้นปี' : v.length == 7 ? 'ทุกชั้นปี' : v.length == 1 ? 'ปี ' + v[0] : 'ปี ' + v.join(', ') };
+const ydRender = sel => { $('#f_years').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(y => `<div class="ydr" data-y="${y}" role="option" tabindex="0"><input type="checkbox" value="${y}" tabindex="-1"${sel.includes(y) ? ' checked' : ''}><span>ปี ${y}</span>${ICU('check').replace('class="ic"', 'class="ic ck"')}</div>`).join(''); ydLabel() };
+const ydClose = () => { $('#ydd').classList.remove('open'); $('#ydd_b').setAttribute('aria-expanded', 'false') };
+const ydMultiUi = () => $('#ydm').setAttribute('aria-checked', ydMulti ? 'true' : 'false');
+$('#ydd_b').onclick = () => { const o = $('#ydd').classList.toggle('open'); $('#ydd_b').setAttribute('aria-expanded', o ? 'true' : 'false') };
+$('#f_years').onclick = e => { const r = e.target.closest('.ydr'); if (!r) return; const i = r.querySelector('input'); if (ydMulti) { i.checked = !i.checked } else { document.querySelectorAll('#f_years input').forEach(x => x.checked = false); i.checked = true; ydClose() } ydLabel() };
+$('#f_years').onkeydown = e => { if (e.key == 'Enter' || e.key == ' ') { const r = e.target.closest('.ydr'); if (r) { e.preventDefault(); r.click() } } };
+$('#ydm').onclick = () => { ydMulti = ydMulti ? 0 : 1; if (!ydMulti) { const v = ydVals(); document.querySelectorAll('#f_years input').forEach(x => x.checked = v.length ? +x.value == v[0] : false); ydLabel() } ydMultiUi() };
+$('#ydm').onkeydown = e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); $('#ydm').click() } };
+document.addEventListener('mousedown', e => { if (!e.target.closest('#ydd')) ydClose() });
+document.addEventListener('keydown', e => { if (e.key == 'Escape') ydClose() });
+const noteCnt = () => { $('#f_note_c').textContent = $('#f_note').value.length + ' / 500' }; $('#f_note').oninput = noteCnt;
 $('#b_save').onclick = () => {
     const o = { day: +$('#f_day').value, type: $('#f_type').value, imgs: tmp };['time', 'subject', 'topic', 'teacher', 'loc', 'note'].forEach(k => o[k] = $('#f_' + k).value.trim());
     if (o.subject == '__new') { o.subject = $('#f_subject_new').value.trim(); if (o.subject && !OPTS.subject.includes(o.subject)) { OPTS.subject.push(o.subject); saveOpts() } } if (o.teacher == '__new') { o.teacher = $('#f_teacher_new').value.trim(); if (o.teacher && !OPTS.teacher.includes(o.teacher)) { OPTS.teacher.push(o.teacher); saveOpts() } }
     if (!o.subject) { toast('กรุณาใส่ชื่อวิชา'); return }
-    o.major = isAs(o.subject) ? $('#f_major').value : ''; o.cancel = editing ? $('#f_cancel').checked : false;
+    o.cancel = !!$('#f_cancel').checked;
+    o.major = isAs(o.subject) ? $('#f_major').value : '';
     const ys = [...document.querySelectorAll('#f_years input:checked')].map(i => +i.value);
     if (!ys.length) { toast('กรุณาเลือกชั้นปีอย่างน้อย 1 ชั้นปี'); return }
     const ws = editing ? [editing.wk] : ($('#f_rep').value == 'all' ? Array.from({ length: 16 - wk }, (_, i) => wk + i) : [wk]);
@@ -231,7 +247,7 @@ $('#m').onclick = async e => {
     if (t.dataset.cp) { const src = wk - 1; if (t.dataset.arm) { delete t.dataset.arm; let n = 0; for (let y = 1; y <= 7; y++)D[y].filter(x => x.wk == src).forEach(x => D[y].push({ ...x, id: Date.now() + (n++), wk, imgs: [...x.imgs] })); save(); render() } else { t.dataset.arm = 1; const o = t.textContent; t.textContent = 'กดอีกครั้งเพื่อยืนยัน'; setTimeout(() => { delete t.dataset.arm; t.textContent = o }, 3000) } return }
     if (yOpen && !t.closest('.ytabs')) { yOpen = 0; render() }
     if (t.closest('[data-ym]') && !t.closest('[data-star]')) { yOpen = yOpen ? 0 : 1; return render() }
-    if (t.dataset.y) { year = +t.dataset.y; yOpen = 0; return render() }
+    const yiy = t.closest('.ybtn[data-y]'); if (yiy) { year = +yiy.dataset.y; yOpen = 0; return render() }
     if (t.dataset.d != null) { dayi = +t.dataset.d; return render() }
     if (t.dataset.add != null) return EDIT ? openEd(null, +t.dataset.add) : 0;
     const rs = t.closest('.res'); if (rs) { year = +rs.dataset.go; wk = +rs.dataset.gw; page = 'schedule'; $('#q').value = ''; return render() }
@@ -275,17 +291,17 @@ ctxm.onclick = e => {
 };
 document.addEventListener('mousedown', e => { if (!ctxm.contains(e.target)) ctxHide() });
 addEventListener('scroll', ctxHide, true);
-let cdOpen = ''; const cdQ = { subject: '', teacher: '' };
+let cdOpen = ''; const cdQ = { subject: '', teacher: '' }, cdNone = { subject: 0, teacher: 0 };
 const cdRefresh = k => {
     const sel = $('#f_' + k), cd = $('#cd_' + k); if (!cd) return; cd.style.display = sel.style.display == 'none' ? 'none' : ''; const cur = sel.options[sel.selectedIndex];
     if (cdOpen != k) cdQ[k] = ''; const SV = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>', op = cdOpen == k;
-    cd.innerHTML = `<div class="cd-b${op ? ' open' : ''}">${op ? `<span class="cd-s">${SV}<input class="cd-q" type="text" autocomplete="off" placeholder="${k == 'subject' ? 'ค้นหาวิชา' : 'ค้นหาชื่อผู้สอน'}" value="${esc(cdQ[k])}"></span>` : `<span>${esc(cur ? cur.text : '')}</span>`}<span class="cd-r">${op ? '' : `<span class="cd-sv" title="ค้นหา">${SV}</span>`}</span></div>` + (op ? `<div class="cd-l"><div class="cd-sc">${cdItems(k)}</div>${cdAdd(k)}</div>` : ''); if (op && focusQ) { focusQ = 0; const q = cd.querySelector('.cd-q'); if (q) q.focus() }
+    cd.innerHTML = `<div class="cd-b${op ? ' open' : ''}">${op ? `<span class="cd-s">${SV}<input class="cd-q" type="text" autocomplete="off" placeholder="${k == 'subject' ? 'ค้นหาวิชา' : 'ค้นหาชื่อผู้สอน'}" value="${esc(cdQ[k])}"></span>` : `<span class="cd-fv">${ICU(k == 'subject' ? 'search' : 'user')}<span class="cd-t${cur && cur.value || cdNone[k] ? '' : ' cd-ph'}">${cur && cur.value ? esc(cur.text) : (k == 'teacher' && cdNone[k] ? 'ไม่ระบุผู้สอน' : (k == 'subject' ? 'เลือกหรือพิมพ์ชื่อวิชา' : 'พิมพ์หรือเลือกผู้สอน'))}</span></span>`}<span class="cd-r">${op ? '' : `<span class="cd-sv" title="เปิดรายการ">${ICU('chev')}</span>`}</span></div>` + (op ? `<div class="cd-l"><div class="cd-sc">${cdItems(k)}</div>${cdAdd(k)}</div>` : ''); if (op && focusQ) { focusQ = 0; const q = cd.querySelector('.cd-q'); if (q) q.focus() }
 };
 let focusQ = 0; const hlq = (t, q) => { const i = q ? t.toLowerCase().indexOf(q.toLowerCase()) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)) };
-const cdAdd = k => { const o = [...$('#f_' + k).options].find(o => o.value == '__new'); return o ? `<div class="cd-i cd-add" data-v="__new"><span>${esc(o.text)}</span></div>` : '' }; const cdItems = k => { const sel = $('#f_' + k), q = cdQ[k].trim().toLowerCase(); let n = 0; const h = [...sel.options].filter(o => o.value != '__new' && (q ? o.value && o.text.toLowerCase().includes(q) : true)).map(o => { if (o.value && o.value != '__new') n++; return `<div class="cd-i${o.value == sel.value ? ' on' : ''}" data-v="${esc(o.value)}"><span>${o.value && o.value != '__new' ? hlq(o.text, cdQ[k].trim()) : esc(o.text)}</span>${o.value && o.value != '__new' ? '<span class="cd-x" aria-label="ลบตัวเลือก">✕</span>' : ''}</div>` }).join(''); return (q && !n ? `<div class="cd-no">ไม่พบ "${esc(cdQ[k])}"</div>` : '') + h };
+const cdAdd = k => { const o = [...$('#f_' + k).options].find(o => o.value == '__new'); return o ? `<div class="cd-i cd-add" data-v="__new"><span>${esc(o.text)}</span></div>` : '' }; const cdItems = k => { const sel = $('#f_' + k), q = cdQ[k].trim().toLowerCase(); let n = 0; const h = [...sel.options].filter(o => o.value != '__new' && (q ? o.value && o.text.toLowerCase().includes(q) : (k == 'subject' ? !!o.value : true))).map(o => { if (o.value && o.value != '__new') n++; return `<div class="cd-i${(o.value ? o.value == sel.value : cdNone[k]) ? ' on' : ''}" data-v="${esc(o.value)}"><span>${o.value && o.value != '__new' ? hlq(o.text, cdQ[k].trim()) : esc(o.text)}</span>${o.value && o.value != '__new' ? '<span class="cd-x" aria-label="ลบตัวเลือก">✕</span>' : ''}</div>` }).join(''); return (q && !n ? `<div class="cd-no">ไม่พบ "${esc(cdQ[k])}"</div>` : '') + h };
 ['subject', 'teacher'].forEach(k => {
     const sel = $('#f_' + k), cd = document.createElement('div'); cd.className = 'cd'; cd.id = 'cd_' + k; sel.after(cd);
-    cd.oninput = e => { if (!e.target.classList.contains('cd-q')) return; cdQ[k] = e.target.value; const l = cd.querySelector('.cd-sc'); if (l) l.innerHTML = cdItems(k) }; cd.onkeydown = e => { if (e.key == 'Escape' && cdOpen == k) { cdOpen = ''; cdRefresh(k) } }; cd.onclick = e => { if (e.target.closest('.cd-q')) return; const xb = e.target.closest('.cd-x'); if (xb) { const v = xb.parentNode.dataset.v; if (OPTS[k].includes(v)) { ctxm.dataset.k = k; ctxm.dataset.v = v; ctxShow(e.clientX, e.clientY, `<div class="cx-t">${esc(v)}</div><button class="del" data-cx="del">ลบ</button><button class="ghost" data-cx="no">ยกเลิก</button>`) } return } const it = e.target.closest('.cd-i'); if (it) { sel.value = it.dataset.v; cdOpen = ''; cdQ[k] = ''; sel.dispatchEvent(new Event('change')); cdRefresh(k); return } if (e.target.closest('.cd-b')) { cdOpen = cdOpen == k ? '' : k; focusQ = 1; cdRefresh(k) } };
+    cd.oninput = e => { if (!e.target.classList.contains('cd-q')) return; cdQ[k] = e.target.value; const l = cd.querySelector('.cd-sc'); if (l) l.innerHTML = cdItems(k) }; cd.onkeydown = e => { if (e.key == 'Escape' && cdOpen == k) { cdOpen = ''; cdRefresh(k) } }; cd.onclick = e => { if (e.target.closest('.cd-q')) return; const xb = e.target.closest('.cd-x'); if (xb) { const v = xb.parentNode.dataset.v; if (OPTS[k].includes(v)) { ctxm.dataset.k = k; ctxm.dataset.v = v; ctxShow(e.clientX, e.clientY, `<div class="cx-t">${esc(v)}</div><button class="del" data-cx="del">ลบ</button><button class="ghost" data-cx="no">ยกเลิก</button>`) } return } const it = e.target.closest('.cd-i'); if (it) { sel.value = it.dataset.v; cdNone[k] = it.dataset.v ? 0 : 1; cdOpen = ''; cdQ[k] = ''; sel.dispatchEvent(new Event('change')); cdRefresh(k); return } if (e.target.closest('.cd-b')) { cdOpen = cdOpen == k ? '' : k; focusQ = 1; cdRefresh(k) } };
     cd.oncontextmenu = e => { const it = e.target.closest('.cd-i'); if (!it) return; e.preventDefault(); const v = it.dataset.v; if (!v || v == '__new' || !OPTS[k].includes(v)) return; ctxm.dataset.k = k; ctxm.dataset.v = v; ctxShow(e.clientX, e.clientY, `<div class="cx-t">${esc(v)}</div><button class="del" data-cx="del">ลบ</button><button class="ghost" data-cx="no">ยกเลิก</button>`) }; cdRefresh(k)
 });
 document.addEventListener('mousedown', e => { if (cdOpen && !e.target.closest('.cd') && !ctxm.contains(e.target)) { const k = cdOpen; cdOpen = ''; cdRefresh(k) } });
@@ -293,8 +309,8 @@ document.addEventListener('mousedown', e => { if (cdOpen && !e.target.closest('.
 window.alert = m => toast(m);
 function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200) }
 function imgErr(i) { const d = document.createElement('div'); d.className = 'imgfail'; d.textContent = '🖼 รูปสถานที่ · โหลดไม่สำเร็จ'; i.replaceWith(d) }
-function setEdit(v) { EDIT = v; document.body.classList.toggle('editing', !!v); $('#fed').textContent = v ? '✓' : '✎'; toast(v ? 'เข้าโหมดแก้ไขแล้ว' : 'กลับสู่โหมดดูอย่างเดียว'); render() }
-$('#fed').onclick = () => setEdit(!EDIT); $('#edone').onclick = () => setEdit(0);
+function setEdit(v) { const was = EDIT; EDIT = v; document.body.classList.toggle('editing', !!v); $('#fed').textContent = v ? '✓' : '✎'; toast(v ? 'เข้าโหมดแก้ไขแล้ว' : 'กลับสู่โหมดดูอย่างเดียว'); render(); if (was && !v && window.editEnd) window.editEnd() }
+$('#fed').onclick = () => { if (!EDIT && window.editGate && window.editGate()) return; setEdit(!EDIT) };
 $('#fadd').onclick = () => openEd(null, page == 'schedule' ? dayi : Math.max(0, mdi));
 let tx = 0, ty = 0; $('#m').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
 $('#m').addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) < 70 || Math.abs(dy) > 45 || e.target.closest('.wrap,.thumbs,.wmenu')) return; const d = dx < 0 ? 1 : -1; if (page == 'home' && innerWidth <= 700) { mdi = Math.min(6, Math.max(0, mdi + d)); render() } else if (page == 'schedule') { dayi = Math.min(6, Math.max(0, dayi + d)); render() } }, { passive: true });
