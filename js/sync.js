@@ -107,13 +107,29 @@ function onApp(snap){
   logo.addEventListener('contextmenu',e=>e.preventDefault());
   logo.draggable=false;
   window.editEnd=()=>{clearTimeout(flT);if(dirty.size)flush()};
+  const ico=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
   const css=document.createElement('style');
-  css.textContent='#edbar{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:999px;background:rgba(10,16,12,.9);color:#ffd54a;font-size:13px;border:1px solid rgba(255,213,74,.35)}body:not(.editing) #edbar{display:none}#edbar button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:transparent;color:#ffd54a}#edbar button:hover{background:rgba(255,213,74,.15)}#edbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}';
+  css.textContent=`
+#ednote{position:fixed;left:16px;bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:15;padding:6px 14px;border-radius:999px;background:rgba(10,16,12,.9);border:1px solid rgba(255,213,74,.35);color:#ffd54a;font-size:13px;pointer-events:none}
+body:not(.editing) #ednote,body:not(.editing) #edmain,body:not(.editing) #edout{display:none}
+body.editing .fabs .fab{position:relative}
+.fabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.editing #fadd,body.editing #fed,#edout{transition:opacity .18s,transform .18s,visibility .18s}
+body.editing .fabs:not(.open) #fadd,body.editing .fabs:not(.open) #fed,body.editing .fabs:not(.open) #edout{opacity:0;visibility:hidden;transform:translateY(16px) scale(.7)}
+#edmain{background:var(--g);color:#fff}
+#edmain svg{transition:transform .2s}
+.fabs.open #edmain svg{transform:rotate(45deg)}
+.fabs.open .fab[data-tip]::before{content:attr(data-tip);position:absolute;right:calc(100% + 10px);white-space:nowrap;font-size:13px;line-height:1.6;padding:4px 10px;border-radius:8px;background:rgba(10,16,12,.92);color:#e4eae6}`;
   document.head.appendChild(css);
-  const bar=document.createElement('div');bar.id='edbar';
-  bar.innerHTML='<span>อยู่ในโหมดแก้ไข</span><button type="button" title="ออกจากระบบ Discord" aria-label="ออกจากระบบ Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></button>';
-  document.body.appendChild(bar);
-  const out=bar.querySelector('button');
+  const note=document.createElement('div');note.id='ednote';note.textContent='อยู่ในโหมดแก้ไข';document.body.appendChild(note);
+  const fabs=Q('.fabs'),mk=(id,label,d)=>{const x=document.createElement('button');x.type='button';x.id=id;x.className='fab';x.setAttribute('aria-label',label);x.innerHTML=ico(d);fabs.appendChild(x);return x};
+  const out=mk('edout','ออกจากระบบ','<path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4M19 12H9"/>');
+  const main=mk('edmain','เมนูแก้ไข','<path d="M12 5v14M5 12h14"/>');
+  out.dataset.tip='ออกจากระบบ';Q('#fadd').dataset.tip='เพิ่มรายการ';Q('#fed').dataset.tip='เสร็จแล้ว';
+  const menu=on=>{fabs.classList.toggle('open',on);main.setAttribute('aria-expanded',on)};
+  main.onclick=()=>menu(!fabs.classList.contains('open'));
+  document.addEventListener('click',e=>{if(e.target.closest('#edmain'))return;menu(false)});
+  document.addEventListener('keydown',e=>{if(e.key=='Escape')menu(false)});
   out.onclick=async()=>{
    out.disabled=true;clearTimeout(flT);if(dirty.size)flush();
    for(let i=0;i<50&&(dirty.size||busy);i++)await new Promise(r=>setTimeout(r,200));
