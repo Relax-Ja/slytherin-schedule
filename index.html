@@ -4,66 +4,240 @@
 <head>
     <meta charset="utf-8">
     <title>ตารางเรียน · Slytherin</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/favicon.png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@700&display=swap">
     <script>try { var t = localStorage.getItem('slyth-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch (e) { }</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 
 <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-cal" viewBox="0 0 24 24">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+            <path d="M3.5 10h17M8 3v4M16 3v4" />
+            <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" />
+        </symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24">
+            <path d="M3 12.5V4.8A1.8 1.8 0 014.8 3h7.7L21 11.5a1.8 1.8 0 010 2.5l-6.5 6.5a1.8 1.8 0 01-2.5 0z" />
+            <circle cx="8" cy="8" r="1.4" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+            <path
+                d="M12 6.5C10.5 5 8 4.5 3.5 4.5v13c4.5 0 7 .5 8.5 2 1.5-1.5 4-2 8.5-2v-13C16 4.5 13.5 5 12 6.5zM12 6.5v13" />
+        </symbol>
+        <symbol id="i-people" viewBox="0 0 24 24">
+            <circle cx="9" cy="8.5" r="3" />
+            <path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+            <circle cx="17" cy="9.5" r="2.4" />
+            <path d="M16.5 14c3 0 5 1.8 5 4.5" />
+        </symbol>
+        <symbol id="i-user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.6" />
+            <path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" />
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+            <path d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4 6.3 20.5l1.2-6.4L2.8 9.6l6.4-.9z" />
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.2 2" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+            <path d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z" />
+            <circle cx="12" cy="10" r="2.5" />
+        </symbol>
+        <symbol id="i-doc" viewBox="0 0 24 24">
+            <rect x="4.5" y="3" width="15" height="18" rx="2.2" />
+            <path d="M8.5 8h7M8.5 12h7M8.5 16h4" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M20 20l-4.2-4.2" />
+        </symbol>
+        <symbol id="i-chev" viewBox="0 0 24 24">
+            <path d="M6 9l6 6 6-6" />
+        </symbol>
+        <symbol id="i-feather" viewBox="0 0 24 24">
+            <path
+                d="M20.2 3.8c-4.6-1.2-9.6 1-12.4 5.2-1.3 2-1.8 4.2-1.6 6.3L3 19.2l1.4 1.4 3.2-3.2c2.1.2 4.3-.3 6.3-1.6 4.2-2.8 6.4-7.8 5.2-12.4zM8 15.5l7-7" />
+        </symbol>
+        <symbol id="i-x" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+        </symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24">
+            <path d="M20 11a8 8 0 00-14.5-4.2L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0014.5 4.2L20 15.5M20 20v-4.5h-4.5" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </symbol>
+        <symbol id="i-cap" viewBox="0 0 24 24">
+            <path d="M2.5 9.5L12 5l9.5 4.5L12 14z" />
+            <path d="M6.5 11.8V16c0 1.3 2.5 2.7 5.5 2.7s5.5-1.4 5.5-2.7v-4.2M21.5 9.5V15" />
+        </symbol>
+    </svg>
     <header><img class="logo" src="assets/logo.png" alt="Slytherin">
         <nav><a data-p="home">หน้าหลัก</a><a data-p="schedule">ตารางเรียน</a></nav>
         <div class="hr"><input class="search" id="q" placeholder="ค้นหา" aria-label="ค้นหา"><button class="thm" id="thm"
                 type="button"></button></div>
     </header>
-    <div class="edbar"><span>✎ โหมดแก้ไข · แตะ ✎ ที่การ์ดเพื่อแก้ · กด ＋ เพื่อเพิ่ม<br><small
-                id="synmsg">กำลังเชื่อมข้อมูลกลาง…</small></span>
-        <div class="eb2"><button class="ghost" id="synexp">⬇ ส่งออกข้อมูล</button><button class="ghost" id="synimp">⬆
-                นำเข้าข้อมูล</button><input type="file" id="synfile" accept=".json,application/json"
-                style="display:none"><button class="ghost" id="synpush" style="display:none">⬆
-                ตั้งข้อมูลในเครื่องนี้เป็นข้อมูลกลาง</button><button id="edone">เสร็จสิ้น</button></div>
-    </div>
     <main id="m"></main>
     <div class="fabs"><button class="fab fab-add" id="fadd" aria-label="เพิ่มรายการ">＋</button><button class="fab"
             id="fed" aria-label="สลับโหมดแก้ไข">✎</button></div>
     <div id="toast" role="status"></div>
 
     <div class="ov" id="ed">
-        <div class="modal">
-            <h1 id="et">เพิ่มรายการ</h1>
-            <label>ชั้นปี (เลือกได้มากกว่า 1)</label>
-            <div class="yrs" id="f_years"></div>
-            <label>ประเภทคลาส</label><select id="f_type">
-                <option>คลาสหลัก</option>
-                <option>คลาสรอง</option>
-            </select>
-            <label>วัน</label><select id="f_day"></select>
-            <label>วิชา <span style="color:var(--mut)">· กด ✕ ที่ตัวเลือกเพื่อลบ</span></label><select
-                id="f_subject"></select><button type="button" class="ghost del seldel" id="f_subject_del"
-                style="display:none">ลบ</button><input id="f_subject_new" placeholder="พิมพ์ชื่อวิชาใหม่"
-                style="display:none">
-            <label id="l_major" style="display:none">เอก</label><select id="f_major" style="display:none">
-                <option value="">— ไม่ระบุ —</option>
-                <option>ดวงดาว</option>
-                <option>สภาพอากาศ</option>
-                <option>จักรวาลวิทยา</option>
-            </select>
-            <label>หัวข้อ</label><input id="f_topic">
-            <label>สอนโดย <span style="color:var(--mut)">· กด ✕ ที่ตัวเลือกเพื่อลบ</span></label><select
-                id="f_teacher"></select><button type="button" class="ghost del seldel" id="f_teacher_del"
-                style="display:none">ลบ</button><input id="f_teacher_new" placeholder="พิมพ์ชื่อผู้สอนใหม่"
-                style="display:none">
-            <label>เวลา</label><input id="f_time" placeholder="เช่น 09:00 - 10:30">
-            <label>ใส่ในสัปดาห์</label><select id="f_rep"></select>
-            <label>สถานที่</label><input id="f_loc" readonly placeholder="แตะเพื่อเลือกสถานที่">
-            <div class="pv" id="pv"></div>
-            <label>หมายเหตุ</label><textarea id="f_note" rows="2"></textarea>
-            <label class="cxrow" id="cxrow"><span>ยกเลิกคลาสนี้</span><input type="checkbox" class="tgl" id="f_cancel" role="switch"></label>
-            <div class="row"><button class="del ghost" id="b_del">ลบ</button><button class="ghost"
-                    id="b_cancel">ยกเลิก</button><button id="b_save">บันทึก</button></div>
+        <div class="modal edm" role="dialog" aria-modal="true" aria-labelledby="et">
+            <div class="edtab"><img class="edcrest" id="ed_crest" alt=""></div>
+            <div class="edin">
+                <div class="edh"><span class="edfe"><svg class="ic" aria-hidden="true">
+                            <use href="#i-feather" />
+                        </svg></span>
+                    <div class="edht">
+                        <h1 id="et">เพิ่มรายการ</h1>
+                        <p id="est">กรอกข้อมูลให้ครบถ้วน เพื่อเพิ่มรายการใหม่</p>
+                    </div><button type="button" class="edx" id="b_x" aria-label="ปิด"><svg class="ic"
+                            aria-hidden="true">
+                            <use href="#i-x" />
+                        </svg></button>
+                </div>
+                <div class="edbody">
+                    <div class="frow g3">
+                        <div class="fld" id="fw_years">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-cap" />
+                                </svg><span>ชั้นปี</span></div>
+                            <div class="ydd" id="ydd"><button type="button" class="ydd-b" id="ydd_b"
+                                    aria-haspopup="listbox" aria-expanded="false"><span id="ydd_t">ปี 1</span><svg
+                                        class="ic chv" aria-hidden="true">
+                                        <use href="#i-chev" />
+                                    </svg></button>
+                                <div class="ydd-l" id="ydd_l">
+                                    <div id="f_years" role="listbox"></div>
+                                    <div class="ydm" id="ydm" role="checkbox" aria-checked="false" tabindex="0"><span
+                                            class="box"><svg class="ic" aria-hidden="true">
+                                                <use href="#i-check" />
+                                            </svg></span><span>เลือกหลายชั้นปี</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fld" id="fw_day">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-cal" />
+                                </svg><span>วันที่</span></div>
+                            <div class="ctl hl"><svg class="ic li" aria-hidden="true">
+                                    <use href="#i-cal" />
+                                </svg><select id="f_day"></select><svg class="ic chv" aria-hidden="true">
+                                    <use href="#i-chev" />
+                                </svg></div>
+                        </div>
+                        <div class="fld" id="fw_type">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-tag" />
+                                </svg><span>ประเภทคลาส</span></div>
+                            <div class="ctl"><select id="f_type">
+                                    <option>คลาสหลัก</option>
+                                    <option>คลาสรอง</option>
+                                </select><svg class="ic chv" aria-hidden="true">
+                                    <use href="#i-chev" />
+                                </svg></div>
+                        </div>
+                    </div>
+                    <div class="frow g2">
+                        <div class="fld" id="fw_subject">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-book" />
+                                </svg><span>วิชา</span></div><select id="f_subject"></select><button type="button"
+                                class="ghost del seldel" id="f_subject_del" style="display:none">ลบ</button><input
+                                id="f_subject_new" placeholder="พิมพ์ชื่อวิชาใหม่" style="display:none">
+                        </div>
+                        <div class="fld" id="fw_teacher">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-people" />
+                                </svg><span>สอนโดย</span></div><select id="f_teacher"></select><button type="button"
+                                class="ghost del seldel" id="f_teacher_del" style="display:none">ลบ</button><input
+                                id="f_teacher_new" placeholder="พิมพ์ชื่อผู้สอนใหม่" style="display:none">
+                        </div>
+                    </div>
+                    <div class="frow one" id="fw_major" style="display:none">
+                        <div class="fld">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-star" />
+                                </svg><span>เอก</span></div>
+                            <div class="ctl"><select id="f_major">
+                                    <option value="">— ไม่ระบุ —</option>
+                                    <option>ดวงดาว</option>
+                                    <option>สภาพอากาศ</option>
+                                    <option>จักรวาลวิทยา</option>
+                                </select><svg class="ic chv" aria-hidden="true">
+                                    <use href="#i-chev" />
+                                </svg></div>
+                        </div>
+                    </div>
+                    <div class="frow one" id="fw_topic">
+                        <div class="fld">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-star" />
+                                </svg><span>หัวข้อ</span></div><input id="f_topic" placeholder="กรอกชื่อหัวข้อ">
+                        </div>
+                    </div>
+                    <div class="frow g2">
+                        <div class="fld" id="fw_time">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-clock" />
+                                </svg><span>เวลา</span></div>
+                            <div class="ctl"><input id="f_time" placeholder="เช่น 09:00 - 10:30"><svg class="ic ri"
+                                    aria-hidden="true">
+                                    <use href="#i-clock" />
+                                </svg></div>
+                        </div>
+                        <div class="fld" id="fw_loc">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-pin" />
+                                </svg><span>สถานที่</span></div>
+                            <div class="ctl"><input id="f_loc" readonly placeholder="แตะเพื่อเลือกสถานที่"><svg
+                                    class="ic ri" aria-hidden="true">
+                                    <use href="#i-search" />
+                                </svg></div>
+                            <div class="pv" id="pv"></div>
+                        </div>
+                    </div>
+                    <div class="frow g2" id="row_rn">
+                        <div class="fld" id="fw_rep">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-cal" />
+                                </svg><span>ใส่ในสัปดาห์ที่</span></div>
+                            <div class="ctl"><select id="f_rep"></select><svg class="ic chv" aria-hidden="true">
+                                    <use href="#i-chev" />
+                                </svg></div>
+                        </div>
+                        <div class="fld" id="fw_note">
+                            <div class="fl"><svg class="ic" aria-hidden="true">
+                                    <use href="#i-doc" />
+                                </svg><span>หมายเหตุ (ถ้ามี)</span></div><textarea id="f_note" rows="4" maxlength="500"
+                                placeholder="กรอกหมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
+                            <div class="cnt" id="f_note_c">0 / 500</div>
+                        </div>
+                    </div>
+                <div class="frow one" id="fw_cancel" style="display:none">
+                        <label class="cxs" for="f_cancel"><span>ยกเลิกคลาสนี้</span><input type="checkbox" id="f_cancel" role="switch"></label>
+                    </div>
+                    </div>
+            </div>
+            <div class="edf"><button class="del ghost" id="b_del">ลบ</button><button class="ghost" id="b_cancel"><svg
+                        class="ic" aria-hidden="true">
+                        <use href="#i-refresh" />
+                    </svg><span>ยกเลิก</span></button><button id="b_save"><svg class="ic" aria-hidden="true">
+                        <use id="b_save_i" href="#i-plus" />
+                    </svg><span id="b_save_t">เพิ่มรายการ</span></button></div>
         </div>
     </div>
     <div class="ov" id="pl">
@@ -97,6 +271,14 @@
                 multiple style="display:none">
             <div class="row"><button class="ghost" id="pa_cancel">ยกเลิก</button><button id="pa_save">บันทึก</button>
             </div>
+        </div>
+    </div>
+    <div class="ov" id="pw">
+        <div class="modal">
+            <h1 style="font-size:20px">เข้าสู่โหมดแก้ไข</h1>
+            <div class="pwerr" id="pw_err" role="alert"></div>
+            <div class="row"><button class="ghost" id="pw_cancel">ยกเลิก</button><button
+                    id="pw_ok">เข้าสู่ระบบด้วย Discord</button></div>
         </div>
     </div>
     <div class="ov" id="nm">
