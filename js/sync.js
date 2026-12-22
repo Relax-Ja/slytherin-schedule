@@ -80,15 +80,19 @@ function onApp(snap){
    try{const d=await firebase.firestore().doc('editors/'+u.uid).get();if(d.exists){AUTHED=1;CAN=true;WHO={uid:u.uid,name:(d.data().name||u.displayName||u.email||u.uid).slice(0,80)};seedIfEmpty();return 1}}catch(e){}
    return -1};
   let ready=new Promise(res=>{const off=au.onAuthStateChanged(async u=>{off();await check(u);res()})});
-  const open=t=>{err(t||'');box.classList.add('on')};
+  let warmed=0;
+  const warm=()=>{if(warmed)return;warmed=1;['https://'+C.authDomain,'https://apis.google.com','https://discord.com'].forEach(h=>{const l=document.createElement('link');l.rel='preconnect';l.href=h;document.head.appendChild(l)})};
+  const label=ok.textContent;
+  const busyBtn=on=>{ok.disabled=on;ok.textContent=on?'กำลังเปิด Discord...':label;ok.style.opacity=on?'.6':'';ok.style.cursor=on?'wait':''};
+  const open=t=>{warm();err(t||'');box.classList.add('on')};
   const denied=()=>'บัญชีนี้ยังไม่มีสิทธิ์แก้ไข ส่งรหัสนี้ให้ผู้ดูแล: '+au.currentUser.uid;
   ok.onclick=async()=>{
-   err('');ok.disabled=true;
+   err('');busyBtn(true);
    try{const p=new firebase.auth.OAuthProvider('oidc.discord');p.addScope('identify');p.addScope('email');
     const res=await au.signInWithPopup(p);
     if(await check(res.user)==1){box.classList.remove('on');setEdit(1)}else err(denied())}
    catch(e){err('เข้าสู่ระบบไม่สำเร็จ ('+((e&&e.code)||e)+')')}
-   ok.disabled=false};
+   busyBtn(false)};
   Q('#pw_cancel').onclick=()=>box.classList.remove('on');
   const enter=async()=>{
    if(EDIT){setEdit(0);return}
