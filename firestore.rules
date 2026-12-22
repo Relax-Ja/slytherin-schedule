@@ -2,10 +2,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // เขียนได้เฉพาะคนที่มีเอกสาร editors/{uid} (เพิ่มเองใน Firebase Console)
+    function isEditor() {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/editors/$(request.auth.uid));
+    }
+
+    match /editors/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ประวัติการแก้ไข: เพิ่มได้อย่างเดียว
+    match /log/{logId} {
+      allow create: if isEditor() && request.resource.data.uid == request.auth.uid;
+    }
+
     // ตารางเรียน สถานที่ ประกาศ (แต่ละเอกสารเก็บ JSON เป็นข้อความ)
     match /app/{docId} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['j', 't'])
+      allow create, update: if isEditor()
+                            && request.resource.data.keys().hasOnly(['j', 't', 'by', 'uid'])
+                            && request.resource.data.uid == request.auth.uid
                             && request.resource.data.j is string
                             && request.resource.data.j.size() < 900000;
     }
@@ -13,7 +30,8 @@ service cloud.firestore {
     // รูปภาพ (เก็บแยกเอกสาร เพื่อไม่ให้เอกสารตารางใหญ่เกินกำหนด)
     match /img/{imgId} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['d'])
+      allow create, update: if isEditor()
+                            && request.resource.data.keys().hasOnly(['d'])
                             && request.resource.data.d is string
                             && request.resource.data.d.size() < 900000;
     }
