@@ -77,7 +77,8 @@ function onApp(snap){
   const box=Q('#pw'),err=t=>{Q('#pw_err').textContent=t},ok=Q('#pw_ok');
   const check=async u=>{
    AUTHED=0;CAN=false;if(!u)return 0;
-   try{const d=await firebase.firestore().doc('editors/'+u.uid).get();if(d.exists){AUTHED=1;CAN=true;WHO={uid:u.uid,name:(d.data().name||u.displayName||u.email||u.uid).slice(0,80)};seedIfEmpty();return 1}}catch(e){}
+   try{const c=(await u.getIdTokenResult()).claims.firebase||{};if(c.sign_in_provider!='oidc.discord')return -1;
+    const at=c.sign_in_attributes||{};AUTHED=1;CAN=true;WHO={uid:u.uid,name:String(u.displayName||at.preferred_username||at.nickname||u.uid).slice(0,80)};seedIfEmpty();return 1}catch(e){}
    return -1};
   let ready=new Promise(res=>{const off=au.onAuthStateChanged(async u=>{off();await check(u);res()})});
   let warmed=0;
@@ -85,7 +86,7 @@ function onApp(snap){
   const label=ok.textContent;
   const busyBtn=on=>{ok.disabled=on;ok.textContent=on?'กำลังเปิด Discord...':label;ok.style.opacity=on?'.6':'';ok.style.cursor=on?'wait':''};
   const open=t=>{warm();err(t||'');box.classList.add('on')};
-  const denied=()=>'บัญชีนี้ยังไม่มีสิทธิ์แก้ไข ส่งรหัสนี้ให้ผู้ดูแล: '+au.currentUser.uid;
+  const denied=()=>'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่';
   ok.onclick=async()=>{
    err('');busyBtn(true);
    try{const p=new firebase.auth.OAuthProvider('oidc.discord');p.addScope('identify');p.addScope('email');
@@ -98,7 +99,7 @@ function onApp(snap){
    if(EDIT){setEdit(0);return}
    await ready;
    if(au.currentUser&&await check(au.currentUser)==1){setEdit(1);return}
-   open(au.currentUser?denied():'')};
+   open('')};
   const logo=Q('.logo');let t=0;
   const stop=()=>clearTimeout(t);
   logo.addEventListener('pointerdown',()=>{stop();t=setTimeout(enter,1800)});
