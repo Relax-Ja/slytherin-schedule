@@ -107,6 +107,19 @@ function onApp(snap){
   logo.addEventListener('contextmenu',e=>e.preventDefault());
   logo.draggable=false;
   window.editEnd=()=>{clearTimeout(flT);if(dirty.size)flush()};
+  const css=document.createElement('style');
+  css.textContent='#edbar{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:999px;background:rgba(10,16,12,.9);color:#ffd54a;font-size:13px;border:1px solid rgba(255,213,74,.35)}body:not(.editing) #edbar{display:none}#edbar button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:transparent;color:#ffd54a}#edbar button:hover{background:rgba(255,213,74,.15)}#edbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}';
+  document.head.appendChild(css);
+  const bar=document.createElement('div');bar.id='edbar';
+  bar.innerHTML='<span>อยู่ในโหมดแก้ไข</span><button type="button" title="ออกจากระบบ Discord" aria-label="ออกจากระบบ Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></button>';
+  document.body.appendChild(bar);
+  const out=bar.querySelector('button');
+  out.onclick=async()=>{
+   out.disabled=true;clearTimeout(flT);if(dirty.size)flush();
+   for(let i=0;i<50&&(dirty.size||busy);i++)await new Promise(r=>setTimeout(r,200));
+   if(dirty.size||busy){toast('ยังบันทึกไม่เสร็จ ลองกดออกอีกครั้ง')}
+   else{setEdit(0);AUTHED=0;CAN=false;WHO=null;try{await au.signOut();toast('ออกจากระบบแล้ว')}catch(e){toast('ออกจากระบบไม่สำเร็จ')}}
+   out.disabled=false};
  }
  setTimeout(()=>{if(!READY)msg('ยังเชื่อมข้อมูลกลางไม่ได้ · แสดงข้อมูลในเครื่องนี้ไปก่อน')},10000);
  db.collection('img').onSnapshot(onImg,()=>{});
