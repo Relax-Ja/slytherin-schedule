@@ -26,6 +26,14 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side hr{border:0;border-top:1px solid rgba(130,160,145,.28);margin:8px 6px}
 #side .new::after{content:"";position:absolute;left:28px;top:8px;width:8px;height:8px;border-radius:50%;background:#e5533d}
 #spop{position:fixed;z-index:9;padding:14px;border-radius:18px}#spop[hidden]{display:none}
+#side{top:12px;height:100px;width:64px;display:flex;flex-direction:column;overflow:hidden;transition:height .4s,width .28s,transform .28s}
+#side.drop{height:calc(100% - 24px)}#side.open{width:240px}body.wide{padding-left:264px}
+#side>button{flex:none}#side .smore,#side .sdrop~.smore{flex:1;min-height:0;display:flex;flex-direction:column}
+#side .smore>div{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none}
+#side .smore button{flex:none;height:52px;gap:18px;padding:0 9px;font-size:16px;border-radius:16px}#side .smore svg{width:28px;height:28px}#side .smore span{line-height:1.4}
+#side .smore hr{flex:none;width:calc(100% - 12px)}#side .smore hr~hr{margin-top:auto}
+body.wide #ednote{left:268px!important}
+@media(max-width:640px){body.wide{padding-left:0}body.wide #ednote{left:16px!important}#side{width:248px;height:calc(100% - 24px)}#side.open{width:248px}#side.open~#sburger{visibility:hidden}}
 #sburger{display:none}#sburger img{width:36px;height:36px;object-fit:contain}#ednote{left:86px!important}
 @media(max-width:640px){
 body,body.wide{padding-left:0}
