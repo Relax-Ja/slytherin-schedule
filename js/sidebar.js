@@ -17,7 +17,7 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side .smore{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s,visibility .4s}#side.drop .smore{grid-template-rows:1fr;visibility:visible}#side .smore>div{min-height:0;overflow:hidden}
 #side button.sdrop{height:28px;min-height:28px;justify-content:flex-start;padding:0 9px}#side .sdrop svg{transition:transform .3s}#side.drop .sdrop svg{transform:rotate(180deg)}#side:not(.drop) .sdrop.new::after{top:2px}
 #intro{position:fixed;inset:0;z-index:200;background:var(--bg);transition:background-color .6s}body.srise #side{animation:srise .5s ease both}@keyframes srise{from{opacity:0}}
-.sring{position:fixed;z-index:7;pointer-events:none;border-radius:50%;border:2px solid #4fd07f;box-shadow:0 0 18px #2f9e55}
+.sring{position:fixed;z-index:7;pointer-events:none;border-radius:50%;border:1px solid rgba(110,220,150,.7);box-shadow:0 0 12px rgba(47,158,85,.5),inset 0 0 12px rgba(47,158,85,.35)}
 #intro canvas{position:absolute;left:0;top:0;width:100%;height:100%}#intro img{position:absolute;left:calc(50% - 100px);top:calc(50% - 100px);width:200px;height:200px;object-fit:contain;opacity:0}
 #side button:hover{background:rgba(120,190,145,.16)}
 #side button[aria-current]{background:rgba(110,210,145,.3);border-color:rgba(110,200,140,.6)}
@@ -100,7 +100,7 @@ addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);mark()
    list.forEach((x,i)=>{const r=x.getBoundingClientRect(),dx=(lx-r.left-r.width/2)*.6,dy=(ly-r.top-Math.min(r.height,300)/2)*.6;
     x.animate([{opacity:0,translate:`${dx}px ${dy}px`,scale:'.3',filter:'blur(8px)'},{opacity:1,translate:'0 0',scale:'1',filter:'blur(0px)'}],{duration:620,delay:Math.min(i,9)*55,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'})});
    const ring=document.createElement('div');ring.className='sring';Object.assign(ring.style,{left:lx-24+'px',top:ly-24+'px',width:'48px',height:'48px'});document.body.appendChild(ring);
-   ring.animate([{scale:'.5',opacity:.9},{scale:'7',opacity:0}],{duration:750,easing:'ease-out'}).onfinish=()=>ring.remove()};
+   ring.animate([{scale:'.5',opacity:.4},{scale:'8',opacity:0}],{duration:850,easing:'ease-out'}).onfinish=()=>ring.remove()};
   // โลโก้ถึงที่แล้ว: ทรายกระจายออก แล้วหน้าเว็บค่อยโผล่
   let burst=0;
   const scatter=()=>{burst=1;document.body.classList.add('srise');o.style.backgroundColor='transparent';o.style.pointerEvents='none';
