@@ -80,7 +80,10 @@ const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule']])page==p?
 const dot=()=>{const n=!!NT&&NT!==seen();btn.bell.classList.toggle('new',n);btn.drop.classList.toggle('new',n&&!side.classList.contains('drop'))};
 burger.onclick=e=>{e.stopPropagation();open(true)};
 document.addEventListener('click',e=>{if(side.contains(e.target)||pop.contains(e.target)||sq.contains(e.target))return;pop.hidden=true;sq.hidden=true;if(phone.matches&&side.classList.contains('open'))open(false);setTimeout(mark)},true);
-addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);mark();dot();
+addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);// เปิดเว็บใหม่ให้เริ่มที่หน้าหลักเสมอ
+if(location.hash&&location.hash!='#home')history.replaceState(null,'',location.pathname+location.search);
+if(page!='home'){go('home');scrollTo(0,0)}
+mark();dot();
 (()=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const o=document.createElement('div'),c=document.createElement('canvas'),g=c.getContext('2d'),logo=new Image(),S=200;
