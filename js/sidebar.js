@@ -16,7 +16,8 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side button{display:flex;align-items:center;gap:14px;width:100%;height:44px;min-height:44px;padding:0 9px;margin:2px 0;border:1px solid transparent;border-radius:22px;background:none;color:inherit;white-space:nowrap;text-align:left;position:relative}
 #side .smore{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s,visibility .4s}#side.drop .smore{grid-template-rows:1fr;visibility:visible}#side .smore>div{min-height:0;overflow:hidden}
 #side button.sdrop{height:28px;min-height:28px;justify-content:flex-start;padding:0 9px}#side .sdrop svg{transition:transform .3s}#side.drop .sdrop svg{transform:rotate(180deg)}#side:not(.drop) .sdrop.new::after{top:2px}
-#intro{position:fixed;inset:0;z-index:200;background:var(--bg);transition:background-color .6s}body.srise main,body.srise #side{animation:srise .55s ease both}@keyframes srise{from{opacity:0;translate:0 18px}}
+#intro{position:fixed;inset:0;z-index:200;background:var(--bg);transition:background-color .6s}body.srise #side{animation:srise .5s ease both}@keyframes srise{from{opacity:0}}
+.sring{position:fixed;z-index:7;pointer-events:none;border-radius:50%;border:2px solid #4fd07f;box-shadow:0 0 18px #2f9e55}
 #intro canvas{position:absolute;left:0;top:0;width:100%;height:100%}#intro img{position:absolute;left:calc(50% - 100px);top:calc(50% - 100px);width:200px;height:200px;object-fit:contain;opacity:0}
 #side button:hover{background:rgba(120,190,145,.16)}
 #side button[aria-current]{background:rgba(110,210,145,.3);border-color:rgba(110,200,140,.6)}
@@ -91,10 +92,20 @@ addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);mark()
   const aim=()=>{target=(phone.matches?burger:btn.logo).querySelector('img');to=target.getBoundingClientRect();target.style.opacity=0;
    const size=Math.max(to.width,to.height);
    for(const q of pts){q.ex=to.left+to.width/2+(q.tx-W/2)*size/S;q.ey=to.top+to.height/2+(q.ty-H/2)*size/S;q.lag=Math.random()*150;q.bend=(Math.random()-.5)*90}};
+  // เนื้อหาพุ่งออกจากโลโก้ทีละส่วน
+  const emerge=(lx,ly)=>{const main=Q('main');if(!main)return;
+   main.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(e){}});
+   let list=[...main.children].filter(x=>x.offsetHeight);
+   for(let n=0;n<3;n++)list=list.flatMap(x=>{const k=[...x.children].filter(y=>y.offsetHeight);return k.length&&(x.offsetHeight>260&&!x.matches('table,.wrap'))?k:[x]});
+   list.forEach((x,i)=>{const r=x.getBoundingClientRect(),dx=(lx-r.left-r.width/2)*.6,dy=(ly-r.top-Math.min(r.height,300)/2)*.6;
+    x.animate([{opacity:0,translate:`${dx}px ${dy}px`,scale:'.3',filter:'blur(8px)'},{opacity:1,translate:'0 0',scale:'1',filter:'blur(0px)'}],{duration:620,delay:Math.min(i,9)*55,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'})});
+   const ring=document.createElement('div');ring.className='sring';Object.assign(ring.style,{left:lx-24+'px',top:ly-24+'px',width:'48px',height:'48px'});document.body.appendChild(ring);
+   ring.animate([{scale:'.5',opacity:.9},{scale:'7',opacity:0}],{duration:750,easing:'ease-out'}).onfinish=()=>ring.remove()};
   // โลโก้ถึงที่แล้ว: ทรายกระจายออก แล้วหน้าเว็บค่อยโผล่
   let burst=0;
   const scatter=()=>{burst=1;document.body.classList.add('srise');o.style.backgroundColor='transparent';o.style.pointerEvents='none';
    Object.assign(logo.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',opacity:1});
+   emerge(to.left+to.width/2,to.top+to.height/2);
    const far=Math.hypot(W,H);for(const q of pts){const a=Math.random()*6.283,r=(.15+Math.random()*.85)*far;q.ox=Math.cos(a)*r;q.oy=Math.sin(a)*r}};
   const step=now=>{if(done)return;start=start||now;const el=now-start;g.clearRect(0,0,W,H);
    if(el>=950&&!to)aim();
