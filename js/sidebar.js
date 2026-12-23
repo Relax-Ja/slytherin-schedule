@@ -1,10 +1,14 @@
 (()=>{
 const Q=s=>document.querySelector(s),phone=matchMedia('(max-width:640px)');
-const I={search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.200-4.200"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',room:'<rect x="3" y="3" width="18" height="12" rx="2"/><path d="M7 7h7M7 11h4M6 21l3-6M18 21l-3-6"/>',star:'<path d="M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',save:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',moon:'<path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const I={gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7"/>',out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.200-4.200"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',room:'<rect x="3" y="3" width="18" height="12" rx="2"/><path d="M7 7h7M7 11h4M6 21l3-6M18 21l-3-6"/>',star:'<path d="M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',save:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',moon:'<path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>';
 const css=document.createElement('style');
 css.textContent=`
 header{display:none!important}
+.fabs{display:none!important}body:not(.editing) #side button.sgear{display:none}
+#sg{position:fixed;z-index:9;min-width:190px;padding:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.35)}#sg[hidden]{display:none}
+#sg button{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 10px;background:none;color:var(--txt);border-radius:12px;text-align:left}#sg button:hover{background:rgba(120,190,145,.18)}
+#sg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nbtn,#exp_home,#exp{display:none!important}
 main{padding-top:14px!important}
 #sq{position:fixed;z-index:9;width:260px;padding:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.3)}#sq[hidden]{display:none}#sq input{width:100%;box-sizing:border-box}
@@ -33,16 +37,17 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side .smore>div{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none}
 #side .smore button{flex:none;height:52px;gap:18px;padding:0 9px;font-size:16px;border-radius:16px}#side .smore svg{width:28px;height:28px}#side .smore span{line-height:1.4}
 #side .smore hr{flex:none;width:calc(100% - 12px)}#side .smore hr~hr{margin-top:auto}
-body.wide #ednote{left:268px!important}
-@media(max-width:640px){body.wide{padding-left:0}body.wide #ednote{left:16px!important}#side{width:248px;height:calc(100% - 24px)}#side.open{width:248px}#side.open~#sburger{visibility:hidden}}
-#sburger{display:none}#sburger img{width:36px;height:36px;object-fit:contain}#ednote{left:86px!important}
+@media(max-width:640px){body.wide{padding-left:0}#side{width:248px;height:calc(100% - 24px)}#side.open{width:248px}#side.open~#sburger{visibility:hidden}}
+#ednote{left:auto!important;right:16px;z-index:7!important}
+@media(max-height:700px){#side .smore button{height:44px;margin:0}#side .smore hr{margin:4px 6px}}
+#sburger{display:none}#sburger img{width:36px;height:36px;object-fit:contain}
 @media(max-width:640px){
 body,body.wide{padding-left:0}
 #side{width:232px;transform:translateX(-120%)}#side.open{width:232px;transform:none}
 #side .smore{grid-template-rows:1fr;visibility:visible}#side button.sdrop{display:none}
 #side span{opacity:1;transform:none}
 #sburger{display:flex;position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:11;width:44px;height:44px;padding:0;align-items:center;justify-content:center;background:none;color:var(--txt)}
-#ednote{left:16px!important}}`;
+}`;
 document.head.appendChild(css);
 const side=document.createElement('aside'),pop=document.createElement('div'),burger=document.createElement('button');
 side.id='side';pop.id='spop';pop.hidden=true;burger.id='sburger';burger.type='button';burger.innerHTML='<img src="assets/logo.png" alt="">';burger.setAttribute('aria-label','เปิดเมนู');
@@ -50,7 +55,12 @@ document.body.append(side,pop,burger);
 const tsw=Q('#tsw');if(tsw)pop.appendChild(tsw);
 const sq=document.createElement('div'),q=Q('#q');sq.id='sq';sq.hidden=true;sq.appendChild(q);document.body.appendChild(sq);q.placeholder='ค้นหาวิชาหรืออาจารย์';
 q.addEventListener('keydown',e=>{if(e.key=='Escape'||e.key=='Enter'){sq.hidden=true;q.blur()}});
-const open=on=>{sq.hidden=true;side.classList.toggle('open',on);document.body.classList.toggle('wide',on);pop.hidden=true};
+const sg=document.createElement('div');sg.id='sg';sg.hidden=true;document.body.appendChild(sg);
+const gear=b=>{if(!sg.hidden){sg.hidden=true;return}sg.textContent='';
+ const add=(k,label,id)=>{const t=Q(id);if(!t||(id=='#fadd'&&getComputedStyle(t).display=='none'))return;const x=document.createElement('button');x.type='button';x.innerHTML=svg(k)+'<span>'+label+'</span>';x.onclick=e=>{e.stopPropagation();sg.hidden=true;if(phone.matches)open(false);if(EDIT)Q(id).click()};sg.appendChild(x)};
+ add('plus','เพิ่มรายการ','#fadd');add('ok','เสร็จแล้ว','#fed');add('out','ออกจากระบบ','#edout');
+ sg.hidden=false;const r=b.getBoundingClientRect(),n=side.getBoundingClientRect();sg.style.left=Math.min(n.right+10,innerWidth-206)+'px';sg.style.top=Math.max(8,Math.min(r.top-8,innerHeight-sg.offsetHeight-8))+'px'};
+const open=on=>{sg.hidden=true;sq.hidden=true;side.classList.toggle('open',on);document.body.classList.toggle('wide',on);pop.hidden=true};
 const sheet=(title,fill)=>{const o=document.createElement('div');o.className='ov on';o.innerHTML='<div class="modal" style="max-height:80vh;overflow:auto"><h1 style="font-size:20px"></h1><div></div><div class="row"><button type="button" class="ghost">ปิด</button></div></div>';o.querySelector('h1').textContent=title;fill(o.querySelector('h1').nextSibling);o.onclick=e=>{e.stopPropagation();if(e.target==o||e.target.closest('.row button'))o.remove()};document.body.appendChild(o)};
 const rooms=()=>sheet('ห้องเรียนต่างๆ',box=>{
  box.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px';
@@ -70,16 +80,19 @@ const save=async()=>{let b=Q('#exp')||Q('#exp_home');if(!b){go('home');await new
 const mine=()=>{if(MY){year=MY;go('schedule')}else{go('schedule');toast('กดดาวที่ชั้นปีของคุณก่อน')}};
 const items=[['logo','Slytherin',()=>{const on=!side.classList.contains('open');if(on)drop(true);open(on)}],0,
 ['search','ค้นหา'],['home','หน้าหลัก',()=>go('home')],['cal','ตารางเรียน',()=>go('schedule')],['room','ห้องเรียนต่างๆ',rooms],['star','ชั้นปีของฉัน',mine],['bell','ประกาศ',news],0,
-['save','บันทึกรูปภาพ',save],['moon','เปลี่ยนธีม']];
+['gear','จัดการการแก้ไข'],['save','บันทึกรูปภาพ',save],['moon','เปลี่ยนธีม']];
 const more=document.createElement('div'),inner=document.createElement('div');more.className='smore';more.appendChild(inner);
 const btn={};let down=0;
 for(const it of items){
  if(!it){inner.appendChild(document.createElement('hr'));continue}
  const [k,label,run]=it,b=btn[k]=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
  b.innerHTML=(k=='logo'?'<img src="assets/logo.png" alt="">':svg(k))+'<span>'+label+'</span>';
+ if(k=='gear')b.className='sgear';
  if(k=='logo'){b.className='slogo';b.addEventListener('pointerdown',()=>{down=Date.now()})}
  b.onclick=e=>{e.stopPropagation();
   if(k=='moon'){sq.hidden=true;pop.hidden=!pop.hidden;if(!pop.hidden){const r=b.getBoundingClientRect(),n=side.getBoundingClientRect();pop.style.left=Math.min(n.right+10,innerWidth-124)+'px';pop.style.top=Math.min(r.top-14,innerHeight-84)+'px'}return}
+  if(k=='gear'){sq.hidden=true;pop.hidden=true;gear(b);return}
+  sg.hidden=true;
   if(k=='search'){pop.hidden=true;const was=!sq.hidden;if(phone.matches)open(false);sq.hidden=was;if(!was){const r=b.getBoundingClientRect(),n=side.getBoundingClientRect();sq.style.left=(n.right+10)+'px';sq.style.top=Math.max(8,r.top-8)+'px';q.focus()}return}
   sq.hidden=true;pop.hidden=true;if(k=='logo'&&down&&Date.now()-down>600){down=0;return}run();if(k!='logo'&&phone.matches)open(false);mark()};
  if(k=='logo'){const d=btn.drop=document.createElement('button');d.type='button';d.className='sdrop';d.setAttribute('aria-label','กางหรือเก็บเมนู');d.setAttribute('aria-expanded','false');d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';d.onclick=e=>{e.stopPropagation();drop(!side.classList.contains('drop'))};side.append(b,d,more)}else inner.appendChild(b);
@@ -88,7 +101,7 @@ function drop(on){side.classList.toggle('drop',on);btn.drop.setAttribute('aria-e
 const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
 const dot=()=>{const n=!!NT&&NT!==seen();btn.bell.classList.toggle('new',n);btn.drop.classList.toggle('new',n&&!side.classList.contains('drop'))};
 burger.onclick=e=>{e.stopPropagation();open(true)};
-document.addEventListener('click',e=>{if(side.contains(e.target)||pop.contains(e.target)||sq.contains(e.target))return;pop.hidden=true;sq.hidden=true;if(phone.matches&&side.classList.contains('open'))open(false);setTimeout(mark)},true);
+document.addEventListener('click',e=>{if(side.contains(e.target)||pop.contains(e.target)||sq.contains(e.target)||sg.contains(e.target))return;pop.hidden=true;sq.hidden=true;sg.hidden=true;if(phone.matches&&side.classList.contains('open'))open(false);setTimeout(mark)},true);
 addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);// เปิดเว็บใหม่ให้เริ่มที่หน้าหลักเสมอ
 if(location.hash&&location.hash!='#home')history.replaceState(null,'',location.pathname+location.search);
 if(page!='home'){go('home');scrollTo(0,0)}
