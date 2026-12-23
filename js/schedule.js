@@ -18,9 +18,10 @@ css.textContent=`
 .card.sx .sx-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,360px);height:auto;max-height:90%;object-fit:contain;margin:0;z-index:2;pointer-events:none;opacity:.95}
 .sx .sj{font-size:19px;font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}.sx .sj small,.sx .mu,.sx .inf small{font-weight:400;font-size:13px;opacity:.65}
 .sx .inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}.sx .inf small{display:block}
-.sx .map{display:flex;justify-content:space-between;align-items:center;gap:8px}.sx .map .rtb{flex:none;margin:0}
+.sx .map{display:flex;justify-content:flex-start;align-items:center;gap:8px}.sx .map .rtb{flex:none;margin:0}
 .sx .note{margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(127,140,132,.14);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.sx .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.sx .thumbs img{width:84px;height:62px;object-fit:cover;border-radius:10px;cursor:zoom-in}
+.card.sx .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0}.card.sx .thumbs img{flex:none;width:180px!important;max-width:100%;height:120px!important;object-fit:cover;border-radius:10px;cursor:zoom-in}
+@media(max-width:640px){.card.sx .thumbs img{width:calc(50% - 4px)!important;height:96px!important}.card.sx .thumbs img:only-child{width:180px!important;height:120px!important}}
 .sx.cx .sj,.sx.cx .tt{text-decoration:line-through;opacity:.55}`;
 document.head.appendChild(css);
 const today=()=>dnum(new Date());
@@ -28,9 +29,9 @@ const card=(x,nx)=>`<div class="card sx${tp(x.type)=='คลาสรอง'?' s
 <div class="hd"><span class="badge">${esc(tp(x.type))}</span>${nx?'<span class="sx-tag">ถัดไป</span>':''}</div>${x.cancel?'<img class="sx-stamp" src="assets/cancel-stamp.png" alt="ยกเลิกคลาส">':''}
 <div class="sj">${esc(x.subject)}${x.major?` <small>(เอก : ${esc(x.major)})</small>`:''}</div>${x.topic?`<div>${esc(x.topic)}</div>`:''}
 <div class="mu"><span class="tt">${esc(x.time)||'-'}</span> · ${fmtD(x.day)}</div>
-<div class="inf"><div><small>สอนโดย</small>${esc(x.teacher)||'-'}</div><div class="map"><div><small>สถานที่</small>${esc(x.loc)||'-'}</div>${x.loc?`<button class="rtb" data-rt="${esc(x.loc)}">${IC.pin}<span>ดูเส้นทาง</span></button>`:''}</div></div>
-${x.note?`<div class="note">📝 ${esc(x.note)}</div>`:''}
-${x.imgs&&x.imgs.length?`<div class="thumbs">${x.imgs.map((s,i)=>`<img src="${s}" alt="รูปสถานที่ ${i+1}" onerror="imgErr(this)" data-zoom="${x.id}:${i}">`).join('')}</div>`:''}</div>`;
+<div class="inf"><div><small>สอนโดย</small>${esc(x.teacher)||'-'}</div><div><div class="map"><div><small>สถานที่</small>${esc(x.loc)||'-'}</div>${x.loc?`<button class="rtb" data-rt="${esc(x.loc)}">${IC.pin}<span>ดูเส้นทาง</span></button>`:''}</div>
+${x.imgs&&x.imgs.length?`<div class="thumbs">${x.imgs.map((s,i)=>`<img src="${s}" alt="รูปสถานที่ ${i+1}" onerror="imgErr(this)" data-zoom="${x.id}:${i}">`).join('')}</div>`:''}</div></div>
+${x.note?`<div class="note">📝 ${esc(x.note)}</div>`:''}</div>`;
 sched=function(){
  const all=D[year],l=all.filter(x=>x.day==dayi&&x.wk==wk).sort(sortT),start=(wk-1)*7;
  const next=year==MY?all.filter(x=>!x.cancel&&!past(x)).sort((a,b)=>a.wk-b.wk||a.day-b.day||a.time.localeCompare(b.time))[0]:null;
