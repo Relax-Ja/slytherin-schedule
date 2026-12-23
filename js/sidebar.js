@@ -5,6 +5,7 @@ const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>';
 const css=document.createElement('style');
 css.textContent=`
 header{display:none!important}
+#nbtn,#exp_home,#exp{display:none!important}
 main{padding-top:14px!important}
 #sq{position:fixed;z-index:9;width:260px;padding:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.3)}#sq[hidden]{display:none}#sq input{width:100%;box-sizing:border-box}
 @media(max-width:640px){main{padding-top:60px!important}#sq{left:60px!important;right:12px;width:auto;top:calc(6px + env(safe-area-inset-top,0px))!important}}
@@ -56,8 +57,16 @@ const rooms=()=>sheet('ห้องเรียนต่างๆ',box=>{
  if(!PL.length)box.textContent='ยังไม่มีห้องเรียน';
  for(const p of PL){const f=document.createElement('figure');f.style.cssText='margin:0;text-align:center;cursor:pointer';const m=new Image();m.src=p.img||'';m.alt='';m.style.cssText='width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px';const c=document.createElement('figcaption');c.textContent=p.name;f.append(m,c);if(p.img)f.onclick=()=>showImg(p.img);box.appendChild(f)}});
 const seen=()=>{try{return localStorage.getItem('slyth-seen')||''}catch(e){return ''}};
-const news=()=>{try{localStorage.setItem('slyth-seen',NT)}catch(e){}dot();sheet('ประกาศ',box=>{box.style.whiteSpace='pre-wrap';box.textContent=NT||'ยังไม่มีประกาศ'})};
-const save=async()=>{let b=Q('#exp')||Q('#exp_home');if(!b){go('home');await new Promise(r=>setTimeout(r,400));b=Q('#exp_home')}if(b)b.click()};
+const news=()=>{try{localStorage.setItem('slyth-seen',NT)}catch(e){}dot();sheet('ประกาศ',box=>{box.style.whiteSpace='pre-wrap';box.textContent=NT||'ยังไม่มีประกาศ';
+ if(!EDIT)return;
+ // ปุ่มจัดการ เฉพาะคนที่อยู่ในโหมดแก้ไข
+ const o=box.closest('.ov'),row=o.querySelector('.row'),close=row.firstChild;
+ const add=(label,cls,run)=>{const x=document.createElement('button');x.type='button';x.className=cls;x.textContent=label;x.onclick=e=>{e.stopPropagation();run(x)};row.insertBefore(x,close)};
+ const edit=()=>{o.remove();openNM();Q('#nm_t').textContent=NT?'แก้ไขประกาศ':'เพิ่มประกาศ'};
+ if(!NT){add('เพิ่มประกาศ','',edit);return}
+ add('ลบประกาศ','ghost del',x=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='ยืนยันลบ?';return}if(!EDIT){o.remove();return}NT='';try{localStorage.setItem('slyth-notice','')}catch(e){}o.remove();render();dot();toast('ลบประกาศแล้ว')});
+ add('แก้ไข','',edit)})};
+const save=async()=>{let b=Q('#exp')||Q('#exp_home');if(!b){go('home');await new Promise(r=>setTimeout(r,400));b=Q('#exp_home')}if(b){toast('กำลังสร้างรูป…');b.click()}};
 const mine=()=>{if(MY){year=MY;go('schedule')}else{go('schedule');toast('กดดาวที่ชั้นปีของคุณก่อน')}};
 const items=[['logo','Slytherin',()=>{const on=!side.classList.contains('open');if(on)drop(true);open(on)}],0,
 ['search','ค้นหา'],['home','หน้าหลัก',()=>go('home')],['cal','ตารางเรียน',()=>go('schedule')],['room','ห้องเรียนต่างๆ',rooms],['star','ชั้นปีของฉัน',mine],['bell','ประกาศ',news],0,
