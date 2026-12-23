@@ -17,7 +17,6 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side .smore{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s,visibility .4s}#side.drop .smore{grid-template-rows:1fr;visibility:visible}#side .smore>div{min-height:0;overflow:hidden}
 #side button.sdrop{height:28px;min-height:28px;justify-content:flex-start;padding:0 9px}#side .sdrop svg{transition:transform .3s}#side.drop .sdrop svg{transform:rotate(180deg)}#side:not(.drop) .sdrop.new::after{top:2px}
 #intro{position:fixed;inset:0;z-index:200;background:var(--bg);transition:background-color .6s}body.srise #side{animation:srise .5s ease both}@keyframes srise{from{opacity:0}}
-.sring{position:fixed;z-index:7;pointer-events:none;border-radius:50%;border:1px solid rgba(110,220,150,.7);box-shadow:0 0 12px rgba(47,158,85,.5),inset 0 0 12px rgba(47,158,85,.35)}
 #intro canvas{position:absolute;left:0;top:0;width:100%;height:100%}#intro img{position:absolute;left:calc(50% - 100px);top:calc(50% - 100px);width:200px;height:200px;object-fit:contain;opacity:0}
 #side button:hover{background:rgba(120,190,145,.16)}
 #side button[aria-current]{background:rgba(110,210,145,.3);border-color:rgba(110,200,140,.6)}
@@ -97,21 +96,24 @@ addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);mark()
    main.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(e){}});
    let list=[...main.children].filter(x=>x.offsetHeight);
    for(let n=0;n<3;n++)list=list.flatMap(x=>{const k=[...x.children].filter(y=>y.offsetHeight);return k.length&&(x.offsetHeight>260&&!x.matches('table,.wrap'))?k:[x]});
-   list.forEach((x,i)=>{const r=x.getBoundingClientRect(),dx=(lx-r.left-r.width/2)*.6,dy=(ly-r.top-Math.min(r.height,300)/2)*.6;
+   list.forEach((x,i)=>{const r=x.getBoundingClientRect(),n=Math.min(110,30+Math.round(r.width/9));
+    for(let j=0;j<n;j++)trail.push({x:r.left+Math.random()*r.width,y:r.top+Math.random()*Math.min(r.height,320),at:Math.min(i,9)*55+40+Math.random()*190,bend:(Math.random()-.5)*70,z:1+Math.random()*2.2,col:pts[Math.random()*pts.length|0].col});dx=(lx-r.left-r.width/2)*.6,dy=(ly-r.top-Math.min(r.height,300)/2)*.6;
     x.animate([{opacity:0,translate:`${dx}px ${dy}px`,scale:'.3',filter:'blur(8px)'},{opacity:1,translate:'0 0',scale:'1',filter:'blur(0px)'}],{duration:620,delay:Math.min(i,9)*55,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'})});
-   const ring=document.createElement('div');ring.className='sring';Object.assign(ring.style,{left:lx-24+'px',top:ly-24+'px',width:'48px',height:'48px'});document.body.appendChild(ring);
-   ring.animate([{scale:'.5',opacity:.4},{scale:'8',opacity:0}],{duration:850,easing:'ease-out'}).onfinish=()=>ring.remove()};
-  // โลโก้ถึงที่แล้ว: ทรายกระจายออก แล้วหน้าเว็บค่อยโผล่
-  let burst=0;
+  };  // โลโก้ถึงที่แล้ว: ทรายกระจายออก แล้วหน้าเว็บค่อยโผล่
+  let burst=0,lx=0,ly=0;const trail=[];
   const scatter=()=>{burst=1;document.body.classList.add('srise');o.style.backgroundColor='transparent';o.style.pointerEvents='none';
    Object.assign(logo.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',opacity:1});
-   emerge(to.left+to.width/2,to.top+to.height/2);
+   lx=to.left+to.width/2;ly=to.top+to.height/2;emerge(lx,ly);
    const far=Math.hypot(W,H);for(const q of pts){const a=Math.random()*6.283,r=(.15+Math.random()*.85)*far;q.ox=Math.cos(a)*r;q.oy=Math.sin(a)*r}};
   const step=now=>{if(done)return;start=start||now;const el=now-start;g.clearRect(0,0,W,H);
    if(el>=950&&!to)aim();
    if(el>=1550){if(!burst)scatter();const u=Math.min(1,(el-1550)/600),e=1-(1-u)**3;
     g.globalAlpha=(1-u)*.9;for(const q of pts){g.fillStyle=q.col;g.fillRect(q.ex+q.ox*e,q.ey+q.oy*e,cell*.7,cell*.7)}
-    if(u<1)requestAnimationFrame(step);else end();return}
+    let live=u<1;const t=el-1550;
+    for(const q of trail){const v=(t-q.at)/620;if(v>=1)continue;live=true;if(v<=0)continue;
+     const k=1-(1-v)**3,w=Math.sin(Math.PI*v)*q.bend;g.globalAlpha=Math.min(1,v*5)*(1-v*v)*.85;g.fillStyle=q.col;
+     g.fillRect(lx+(q.x-lx)*k+w,ly+(q.y-ly)*k-w*.4,q.z,q.z)}
+    if(live)requestAnimationFrame(step);else end();return}
    for(const q of pts){let x,y,sz,al=1;
     if(!to){const u=Math.min(1,Math.max(0,(el-q.wait)/620)),e=1-(1-u)**3,w=Math.sin(Math.PI*u)*q.sw;
      x=q.sx+(q.tx-q.sx)*e+w;y=q.sy+(q.ty-q.sy)*e-w*.5;sz=cell*(.7+.4*e);al=Math.min(1,.25+u)}
