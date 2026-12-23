@@ -100,7 +100,7 @@ function onApp(snap){
    await ready;
    if(au.currentUser&&await check(au.currentUser)==1){setEdit(1);return}
    open('')};
-  const logo=Q('.logo');let t=0;
+  const logo=Q('#side .slogo');let t=0;
   const stop=()=>clearTimeout(t);
   logo.addEventListener('pointerdown',()=>{stop();t=setTimeout(enter,1800)});
   ['pointerup','pointerleave','pointercancel'].forEach(n=>logo.addEventListener(n,stop));

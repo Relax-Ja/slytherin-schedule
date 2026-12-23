@@ -14,7 +14,7 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side button:hover{background:rgba(120,190,145,.16)}
 #side button[aria-current]{background:rgba(110,210,145,.3);border-color:rgba(110,200,140,.6)}
 #side svg,#sburger svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#side img{width:34px;height:34px;object-fit:contain;flex:none}#side button.slogo{padding:0 4px;font-weight:600}
+#side img{width:34px;height:34px;object-fit:contain;flex:none}#side button.slogo{padding:0 4px;font-weight:600;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}#side img{pointer-events:none}
 #side span{opacity:0;transform:translateX(-10px);transition:.25s}#side.open span{opacity:1;transform:none}
 #side hr{border:0;border-top:1px solid rgba(130,160,145,.28);margin:8px 6px}
 #side .new::after{content:"";position:absolute;left:28px;top:8px;width:8px;height:8px;border-radius:50%;background:#e5533d}
@@ -44,15 +44,15 @@ const mine=()=>{if(MY){year=MY;go('schedule')}else{go('schedule');toast('กด�
 const items=[['logo','Slytherin',()=>open(!side.classList.contains('open'))],0,
 ['home','หน้าหลัก',()=>go('home')],['cal','ตารางเรียน',()=>go('schedule')],['room','ห้องเรียนต่างๆ',rooms],['star','ชั้นปีของฉัน',mine],['bell','ประกาศ',news],0,
 ['save','บันทึกรูปภาพ',save],['moon','เปลี่ยนธีม']];
-const btn={};
+const btn={};let down=0;
 for(const it of items){
  if(!it){side.appendChild(document.createElement('hr'));continue}
  const [k,label,run]=it,b=btn[k]=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
  b.innerHTML=(k=='logo'?'<img src="assets/logo.png" alt="">':svg(k))+'<span>'+label+'</span>';
- if(k=='logo')b.className='slogo';
+ if(k=='logo'){b.className='slogo';b.addEventListener('pointerdown',()=>{down=Date.now()})}
  b.onclick=e=>{e.stopPropagation();
   if(k=='moon'){pop.hidden=!pop.hidden;if(!pop.hidden){const r=b.getBoundingClientRect(),n=side.getBoundingClientRect();pop.style.left=Math.min(n.right+10,innerWidth-124)+'px';pop.style.top=Math.min(r.top-14,innerHeight-84)+'px'}return}
-  pop.hidden=true;run();if(k!='logo'&&phone.matches)open(false);mark()};
+  pop.hidden=true;if(k=='logo'&&down&&Date.now()-down>600){down=0;return}run();if(k!='logo'&&phone.matches)open(false);mark()};
  side.appendChild(b);
 }
 const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
