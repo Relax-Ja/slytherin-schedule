@@ -45,6 +45,7 @@ const flat=s=>String(s).toLowerCase().replace(/[^a-z0-9ก-๙]/g,'');
 const mark=el=>{const f=el.closest('.fld');if(f)f.classList.add('auto')};
 const put=(id,v)=>{const el=$(id);el.value=v;mark(el)};
 function fill(text){
+ text=text.normalize('NFKC'); /* แปลงอักษรพิเศษ เช่น 𝓟𝓻𝓸𝓯 ให้เป็นอักษรปกติ */
  const lines=text.split('\n').map(s=>s.trim()).filter(Boolean),all=flat(text);let n=0;
  /* ค่าหลังป้ายชื่อ เช่น "หัวข้อ : ..." (ตัวอ่านมักแทรกช่องว่างระหว่างอักษรไทย) */
  const after=words=>{for(const l of lines){for(const w of words){const m=l.match(new RegExp('^\\W*'+[...w].join('\\s*')+'\\s*[:：]\\s*(.+)$','i'));if(m)return m[1].replace(/([ก-๙])\s+(?=[ก-๙])/g,'$1').trim()}}return''};
@@ -52,11 +53,22 @@ function fill(text){
  const choose=(k,words)=>{const v=known(OPTS[k]),raw=v||after(words);if(!raw)return;const s=$('#f_'+k);
   if(v)s.value=v;else{s.value='__new';$('#f_'+k+'_new').value=raw}
   tnew(k);tdel(k);if(k=='subject')tm();mark(s);n++};
- choose('subject',['วิชา','subject']);choose('teacher',['สอนโดย','ผู้สอน','อาจารย์','teacher']);
+ choose('subject',['วิชา','subject']);
+ /* ผู้สอน: เทียบกับรายชื่อในเว็บโดยไม่สนคำนำหน้า ถ้าไม่มีก็พิมพ์ชื่อให้ */
+ const title=/(?:prof(?:essor)?\.?|ศาสตราจารย์)/i;
+ const bare=v=>String(v).normalize('NFKC').replace(title,'');
+ const who=OPTS.teacher.find(v=>{const c=flat(bare(v));return c.length>2&&(all.includes(c)||bare(v).split(/\s+/).some(w=>flat(w).length>4&&all.includes(flat(w))))});
+ const line=lines.find(l=>title.test(l));
+ const typed=after(['สอนโดย','ผู้สอน','อาจารย์','teacher'])||(line?line.slice(line.search(title)).split(/[|,(]|\s(?:เวลา|สถานที่|ห้อง|วิชา)/)[0].trim():'');
+ if(who||typed){const e=$('#f_teacher');if(who)e.value=who;else{e.value='__new';$('#f_teacher_new').value=typed}tnew('teacher');tdel('teacher');mark(e);n++}
  const topic=after(['หัวข้อ','เรื่อง','topic']);if(topic){put('#f_topic',topic);n++}
  const t=text.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664).match(/(?<![\d/])([01]?\d|2[0-3])\s*[:.]\s*[0-5]\d(?![\d/])/g);
  if(t){const hm=v=>v.replace(/\s/g,'').replace('.',':').padStart(5,'0');$('#ac_s').value=hm(t[0]);if(t[1])$('#ac_e').value=hm(t[1]);join();mark($('#ac_s'));n++}
- const loc=known(PL.map(p=>p.name));if(loc){put('#f_loc',loc);if(typeof pv=='function')pv();n++}
+ /* สถานที่: ถ้าตรงกับห้องในเว็บ เลือกให้พร้อมรูป ถ้าไม่ตรง ใส่ชื่อตามที่อ่านได้ */
+ const raw=after(['สถานที่','ห้องเรียน','เรียนที่','location']),core=v=>flat(String(v).replace(/\(.*?\)/g,''));
+ let place=PL.filter(p=>core(p.name).length>2&&all.includes(core(p.name))).sort((a,b)=>b.name.length-a.name.length)[0];
+ if(!place&&core(raw).length>3)place=PL.find(p=>core(p.name).includes(core(raw)));
+ if(place){put('#f_loc',place.name);tmp=place.img?[place.img]:[];pv();n++}else if(raw){put('#f_loc',raw);n++}
  return n;
 }
 let job=0;
