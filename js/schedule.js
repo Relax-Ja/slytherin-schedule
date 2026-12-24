@@ -26,7 +26,7 @@ main:has(.sx-top){max-width:720px;padding:24px 16px 120px}
 .sx .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}body.editing .sx .hd{padding-right:44px}
 .sx .badge{position:static;font-size:12px;padding:2px 10px;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
 .sx-tag{font-size:12px;border-radius:99px;padding:2px 10px;margin-left:8px;background:var(--g);color:#fff}
-.card.sx .sx-stamp{width:110px;height:auto;margin:0}
+.card.sx{position:relative}.card.sx .sx-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,360px);height:auto;max-height:90%;object-fit:contain;margin:0;z-index:2;pointer-events:none;opacity:.95}
 .sx .sj{font-size:19px;font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}.sx .sj small{font-weight:400;font-size:14px;color:var(--mut)}
 .sx .inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.sx .inf small{display:block;font-size:12px;color:var(--mut)}
 .sx .map{display:flex;justify-content:space-between;align-items:center;gap:8px}.sx .map .rtb{flex:none;margin:0;font-size:13px;padding:0 12px;white-space:nowrap}
