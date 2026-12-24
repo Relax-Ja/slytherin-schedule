@@ -41,7 +41,10 @@ main:has(.sx-top){max-width:720px;padding:24px 16px 120px}
 .sx .map{align-items:flex-start}
 .card.sx .thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:10px}.card.sx .thumbs img{width:100%!important;height:auto!important;max-height:220px;aspect-ratio:16/9}
 @container (max-width:460px){.sx .bd{grid-template-columns:minmax(0,1fr)}}
-.sx.cx .sj,.sx.cx .tt{text-decoration:line-through;opacity:.55}`;
+.sx.cx .sj,.sx.cx .tt{text-decoration:line-through;opacity:.55}
+.card.sx.cx,.card.sx.past{--ac:#8b8f8d;border-color:var(--line);border-left-color:#8b8f8d;background:color-mix(in srgb,#808080 16%,var(--panel))}
+.card.sx.cx:not(.past)>.hd>div,.card.sx.cx:not(.past)>.bd,.card.sx.cx:not(.past)>.note,.card.sx.cx:not(.past)>.rb{filter:grayscale(1)}
+.card.sx.past{filter:grayscale(1);opacity:.7}`;
 document.head.appendChild(css);
 const today=()=>dnum(new Date());
 const card=(x,nx)=>`<div class="card sx${tp(x.type)=='คลาสรอง'?' sec':''}${past(x)?' past':''}${x.cancel?' cx':''}${nx?' sx-next':''}" data-id="${x.id}"><button class="rb" aria-label="แก้ไขรายการ">✎</button>
