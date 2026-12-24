@@ -52,6 +52,22 @@ openRT=function(n){
 };
 addEventListener('keydown',e=>{if(!$('#rg')||lbOn())return;if(e.key=='Escape')close();if(e.key=='ArrowLeft')move(i-1);if(e.key=='ArrowRight')move(i+1)},true);
 
+/* ปุ่มไปหน้าเส้นทาง บนหน้าดูรูป */
+const go=document.createElement('button');go.type='button';go.id='lbgo';go.hidden=true;
+go.style.cssText='position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;width:max-content;max-width:calc(100% - 128px);min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--g2);background:var(--g);color:#fff;font:inherit;cursor:pointer';
+$('#lb').appendChild(go);
+let dest='';
+const sync=()=>{const src=$('#lbi').getAttribute('src');let p;dest='';
+ if(lbOn()&&!$('#rg')){
+  p=PL.find(p=>p.img==src||(p.rimgs||[]).includes(src));
+  if(!p)for(let y=1;y<=7&&!p;y++){const c=D[y].find(c=>(c.imgs||[]).includes(src));if(c)p=PL.find(q=>q.name==c.loc)}
+  if(p&&((p.route||'').trim()||(p.rimgs||[]).length))dest=p.name;
+ }
+ go.hidden=!dest;go.textContent='📍 ดูเส้นทางไป '+dest+' ›'};
+const watch=new MutationObserver(sync);
+watch.observe($('#lb'),{attributes:true,attributeFilter:['class']});watch.observe($('#lbi'),{attributes:true,attributeFilter:['src']});
+go.onclick=e=>{e.stopPropagation();const n=dest,d=$('#rmd');$('#zc').click();if(d)d.remove();openRT(n)};
+
 /* ช่องจุดเริ่มต้นในหน้าแก้ไขสถานที่ */
 const from=document.createElement('input');from.id='pa_from';from.placeholder='เริ่มจากตรงไหน เช่น ประตูหลัก';from.setAttribute('aria-label','จุดเริ่มต้นของเส้นทาง');
 const help=document.createElement('div');help.style.cssText='font-size:13px;color:var(--mut);margin:4px 0';help.textContent='บรรทัดที่ 1 คู่กับรูปที่ 1 · เพิ่มจุดสังเกตด้วยเครื่องหมาย | เช่น ลงบันไดซ้าย | รูปปั้นอัศวิน';
