@@ -62,10 +62,7 @@ const gear=b=>{if(!sg.hidden){sg.hidden=true;return}sg.textContent='';
  sg.hidden=false;const r=b.getBoundingClientRect(),n=side.getBoundingClientRect();sg.style.left=Math.min(n.right+10,innerWidth-206)+'px';sg.style.top=Math.max(8,Math.min(r.top-8,innerHeight-sg.offsetHeight-8))+'px'};
 const open=on=>{sg.hidden=true;sq.hidden=true;side.classList.toggle('open',on);document.body.classList.toggle('wide',on);pop.hidden=true};
 const sheet=(title,fill)=>{const o=document.createElement('div');o.className='ov on';o.innerHTML='<div class="modal" style="max-height:80vh;overflow:auto"><h1 style="font-size:20px"></h1><div></div><div class="row"><button type="button" class="ghost">ปิด</button></div></div>';o.querySelector('h1').textContent=title;fill(o.querySelector('h1').nextSibling);o.onclick=e=>{e.stopPropagation();if(e.target==o||e.target.closest('.row button'))o.remove()};document.body.appendChild(o)};
-const rooms=()=>sheet('ห้องเรียนต่างๆ',box=>{
- box.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px';
- if(!PL.length)box.textContent='ยังไม่มีห้องเรียน';
- for(const p of PL){const f=document.createElement('figure');f.style.cssText='margin:0;text-align:center;cursor:pointer';const m=new Image();m.src=p.img||'';m.alt='';m.style.cssText='width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px';const c=document.createElement('figcaption');c.textContent=p.name;f.append(m,c);if(p.img)f.onclick=()=>showImg(p.img);box.appendChild(f)}});
+const rooms=()=>go('rooms');
 const seen=()=>{try{return localStorage.getItem('slyth-seen')||''}catch(e){return ''}};
 const news=()=>{try{localStorage.setItem('slyth-seen',NT)}catch(e){}dot();sheet('ประกาศ',box=>{box.style.whiteSpace='pre-wrap';box.textContent=NT||'ยังไม่มีประกาศ';
  if(!EDIT)return;
@@ -98,7 +95,7 @@ for(const it of items){
  if(k=='logo'){const d=btn.drop=document.createElement('button');d.type='button';d.className='sdrop';d.setAttribute('aria-label','กางหรือเก็บเมนู');d.setAttribute('aria-expanded','false');d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';d.onclick=e=>{e.stopPropagation();drop(!side.classList.contains('drop'))};side.append(b,d,more)}else inner.appendChild(b);
 }
 function drop(on){side.classList.toggle('drop',on);btn.drop.setAttribute('aria-expanded',on);if(!on)open(false)}
-const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule'],['star','mine']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
+const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule'],['star','mine'],['room','rooms']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
 const dot=()=>{const n=!!NT&&NT!==seen();btn.bell.classList.toggle('new',n);btn.drop.classList.toggle('new',n&&!side.classList.contains('drop'))};
 burger.onclick=e=>{e.stopPropagation();open(true)};
 document.addEventListener('click',e=>{if(side.contains(e.target)||pop.contains(e.target)||sq.contains(e.target)||sg.contains(e.target))return;pop.hidden=true;sq.hidden=true;sg.hidden=true;if(phone.matches&&side.classList.contains('open'))open(false);setTimeout(mark)},true);
