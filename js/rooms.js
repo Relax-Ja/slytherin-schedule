@@ -45,7 +45,17 @@ img.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches;
 img.addEventListener('touchend',e=>{
  if(multi){e.stopPropagation();last=null;gap=0;return}
  const now=Date.now();if(now-tap<300){e.preventDefault();zset(sc>1?1:2.5);if(sc==1){px=py=0;tf()}tap=0}else tap=now});
-const view=src=>{lbL=[src];lbShow(0);lb.classList.add('on')};
+const view=(list,n=0)=>{lbL=list;lbShow(n);lb.classList.add('on')};
+/* ลากได้เฉพาะตอนซูมเข้า */
+const zoom=v=>{zset(Math.max(1,v));if(sc==1){px=py=0;tf()}};
+img.onmousedown=e=>{e.preventDefault();if(sc>1)drag=[e.clientX-px,e.clientY-py]};
+img.ondblclick=()=>zoom(sc>1?1:2.5);
+lb.onwheel=e=>{e.preventDefault();zoom(sc*(e.deltaY<0?1.15:.87))};
+const cur=()=>img.style.cursor=sc>1?'grab':'default';cur();
+new MutationObserver(()=>{const c=sc>1?'grab':'default';if(img.style.cursor!=c)cur()}).observe(img,{attributes:true,attributeFilter:['style']});
+addEventListener('keydown',e=>{if(e.key!='Escape')return;if(lb.classList.contains('on'))shut();else{const d=$('#rmd');if(d)d.remove()}});
+/* รูปในการ์ดคลาสหลายรูป เลื่อนซ้ายขวาได้ */
+document.addEventListener('click',e=>{const z=e.target.dataset&&e.target.dataset.zoom;if(!z)return;const [id,i]=z.split(':'),c=D[year].find(v=>v.id==id);if(c&&c.imgs)view(c.imgs,+i)});
 
 /* หมวดของสถานที่ */
 const sel=document.createElement('select');sel.id='pa_cat';sel.setAttribute('aria-label','หมวดสถานที่');
@@ -72,7 +82,7 @@ ${steps.length?`<ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}<but
  document.body.appendChild(o);
  o.onclick=e=>{e.stopPropagation();
   if(e.target==o||e.target.closest('.rm-x'))close();
-  else if(e.target.tagName=='IMG')view(p.img);
+  else if(e.target.tagName=='IMG')view([p.img,...(p.rimgs||[])]);
   else if(e.target.closest('.go')){close();openRT(p.name)}};
 }
 function grid(){
