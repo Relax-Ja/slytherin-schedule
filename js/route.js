@@ -63,7 +63,10 @@ const sync=()=>{const src=$('#lbi').getAttribute('src');let p;dest='';
   if(!p)for(let y=1;y<=7&&!p;y++){const c=D[y].find(c=>(c.imgs||[]).includes(src));if(c)p=PL.find(q=>q.name==c.loc)}
   if(p&&((p.route||'').trim()||(p.rimgs||[]).length))dest=p.name;
  }
- go.hidden=!dest;go.textContent='📍 ดูเส้นทางไป '+dest+' ›'};
+ go.hidden=!dest;go.textContent='📍 ดูเส้นทางไป '+dest+' ›';place()};
+/* วางปุ่มเหนือรูปเล็กน้อย ถ้าที่ไม่พอให้ชิดขอบบน */
+const place=()=>{if(!go.hidden)go.style.top=Math.max(12,$('#lbi').offsetTop-go.offsetHeight-48)+'px'};
+$('#lbi').addEventListener('load',place);addEventListener('resize',place);
 const watch=new MutationObserver(sync);
 watch.observe($('#lb'),{attributes:true,attributeFilter:['class']});watch.observe($('#lbi'),{attributes:true,attributeFilter:['src']});
 go.onclick=e=>{e.stopPropagation();const n=dest,d=$('#rmd');$('#zc').click();if(d)d.remove();openRT(n)};
