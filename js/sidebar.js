@@ -77,7 +77,7 @@ const news=()=>{try{localStorage.setItem('slyth-seen',NT)}catch(e){}dot();sheet(
  add('ลบประกาศ','ghost del',x=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='ยืนยันลบ?';return}if(!EDIT){o.remove();return}NT='';try{localStorage.setItem('slyth-notice','')}catch(e){}o.remove();render();dot();toast('ลบประกาศแล้ว')});
  add('แก้ไข','',edit)})};
 const save=async()=>{let b=Q('#exp')||Q('#exp_home');if(!b){go('home');await new Promise(r=>setTimeout(r,400));b=Q('#exp_home')}if(b){toast('กำลังสร้างรูป…');b.click()}};
-const mine=()=>{if(MY){year=MY;go('schedule')}else{go('schedule');toast('กดดาวที่ชั้นปีของคุณก่อน')}};
+const mine=()=>go('mine');
 const items=[['logo','Slytherin',()=>{const on=!side.classList.contains('open');if(on)drop(true);open(on)}],0,
 ['search','ค้นหา'],['home','หน้าหลัก',()=>go('home')],['cal','ตารางเรียน',()=>go('schedule')],['room','ห้องเรียนต่างๆ',rooms],['star','ชั้นปีของฉัน',mine],['bell','ประกาศ',news],0,
 ['gear','จัดการการแก้ไข'],['save','บันทึกรูปภาพ',save],['moon','เปลี่ยนธีม']];
@@ -98,7 +98,7 @@ for(const it of items){
  if(k=='logo'){const d=btn.drop=document.createElement('button');d.type='button';d.className='sdrop';d.setAttribute('aria-label','กางหรือเก็บเมนู');d.setAttribute('aria-expanded','false');d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';d.onclick=e=>{e.stopPropagation();drop(!side.classList.contains('drop'))};side.append(b,d,more)}else inner.appendChild(b);
 }
 function drop(on){side.classList.toggle('drop',on);btn.drop.setAttribute('aria-expanded',on);if(!on)open(false)}
-const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
+const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule'],['star','mine']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
 const dot=()=>{const n=!!NT&&NT!==seen();btn.bell.classList.toggle('new',n);btn.drop.classList.toggle('new',n&&!side.classList.contains('drop'))};
 burger.onclick=e=>{e.stopPropagation();open(true)};
 document.addEventListener('click',e=>{if(side.contains(e.target)||pop.contains(e.target)||sq.contains(e.target)||sg.contains(e.target))return;pop.hidden=true;sq.hidden=true;sg.hidden=true;if(phone.matches&&side.classList.contains('open'))open(false);setTimeout(mark)},true);
