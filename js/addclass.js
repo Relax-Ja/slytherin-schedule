@@ -11,7 +11,11 @@ css.textContent=`
 #fw_type{order:1}#fw_subject{order:2}#fw_topic{order:3}#fw_time{order:4}#fw_teacher{order:5}#fw_loc{order:6}
 #ac_more{order:7}#fw_years{order:8}#fw_day{order:9}#fw_rep{order:10}#fw_major{order:11}#fw_note{order:12}
 #ed.add:not(.more) #fw_years,#ed.add:not(.more) #fw_day,#ed.add:not(.more) #fw_rep,#ed.add:not(.more) #fw_major>.fld,#ed.add:not(.more) #fw_note{display:none!important}
-#ac_more,#ac_time{display:none}
+#ac_more,#ac_time,#ac_pick{display:none}
+#ed.add #ac_pick{display:block;order:0}
+#ac_pick .ac_btn{display:block;font-size:16px;padding:14px;text-align:center;border:1px dashed var(--g2);border-radius:12px;background:var(--panel);color:var(--txt);cursor:pointer}
+#ac_msg{margin-top:8px;font-size:14px;color:#c9b97a}html[data-theme=light] #ac_msg{color:#6f5c12}
+#ed .fld.auto{outline:2px solid #d9b84a;outline-offset:4px;border-radius:8px}
 #ed.add #ac_more{display:block;min-height:44px;text-align:left;background:none;border:0;padding:0;color:var(--txt);cursor:pointer}
 #ed.add #fw_time>.ctl{display:none}
 #ed.add #ac_time{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -30,11 +34,50 @@ box.oninput=join;box.onchange=join;
 const sub=()=>{if(ed.classList.contains('add'))$('#est').textContent=`${$('#ydd_t').textContent} · ${DAYS[+$('#f_day').value]} · สัปดาห์ที่ ${wk}`};
 $('#f_day').addEventListener('change',sub);
 new MutationObserver(sub).observe($('#ydd_t'),{childList:true,characterData:true,subtree:true});
+/* เลือกรูปแล้วอ่านตัวหนังสือมากรอกให้ (Tesseract.js ทำงานในเครื่องผู้ใช้) */
+const pick=document.createElement('div');pick.id='ac_pick';
+pick.innerHTML='<label class="ac_btn">📷 เลือกรูปเพื่อกรอกอัตโนมัติ<input type="file" accept="image/*" id="ac_file" hidden></label><div id="ac_msg" role="status"></div>';
+body.appendChild(pick);
+const HINT='มีรูปประกาศคลาส? เลือกรูปด้านบนได้เลย หรือกรอกเองด้านล่างก็ได้';
+const say=t=>$('#ac_msg').textContent=t;
+const lib=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+const flat=s=>String(s).toLowerCase().replace(/[^a-z0-9ก-๙]/g,'');
+const mark=el=>{const f=el.closest('.fld');if(f)f.classList.add('auto')};
+const put=(id,v)=>{const el=$(id);el.value=v;mark(el)};
+function fill(text){
+ const lines=text.split('\n').map(s=>s.trim()).filter(Boolean),all=flat(text);let n=0;
+ /* ค่าหลังป้ายชื่อ เช่น "หัวข้อ : ..." (ตัวอ่านมักแทรกช่องว่างระหว่างอักษรไทย) */
+ const after=words=>{for(const l of lines){for(const w of words){const m=l.match(new RegExp('^\\W*'+[...w].join('\\s*')+'\\s*[:：]\\s*(.+)$','i'));if(m)return m[1].replace(/([ก-๙])\s+(?=[ก-๙])/g,'$1').trim()}}return''};
+ const known=list=>list.filter(v=>flat(v).length>2&&all.includes(flat(v))).sort((a,b)=>b.length-a.length)[0];
+ const choose=(k,words)=>{const v=known(OPTS[k]),raw=v||after(words);if(!raw)return;const s=$('#f_'+k);
+  if(v)s.value=v;else{s.value='__new';$('#f_'+k+'_new').value=raw}
+  tnew(k);tdel(k);if(k=='subject')tm();mark(s);n++};
+ choose('subject',['วิชา','subject']);choose('teacher',['สอนโดย','ผู้สอน','อาจารย์','teacher']);
+ const topic=after(['หัวข้อ','เรื่อง','topic']);if(topic){put('#f_topic',topic);n++}
+ const t=text.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664).match(/(?<![\d/])([01]?\d|2[0-3])\s*[:.]\s*[0-5]\d(?![\d/])/g);
+ if(t){const hm=v=>v.replace(/\s/g,'').replace('.',':').padStart(5,'0');$('#ac_s').value=hm(t[0]);if(t[1])$('#ac_e').value=hm(t[1]);join();mark($('#ac_s'));n++}
+ const loc=known(PL.map(p=>p.name));if(loc){put('#f_loc',loc);if(typeof pv=='function')pv();n++}
+ return n;
+}
+let job=0;
+$('#ac_file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;const me=++job;
+ say('กำลังอ่านรูป… ครั้งแรกอาจใช้เวลาสักครู่');
+ try{await lib();const r=await Tesseract.recognize(f,'tha+eng');
+  if(me!=job||!ed.classList.contains('on'))return;
+  const n=fill(r.data.text);
+  say(n?`กรอกให้ ${n} ช่อง (กรอบสีเหลือง) กรุณาตรวจก่อนกดบันทึก`:'อ่านข้อมูลจากรูปนี้ไม่ได้ ลองรูปที่ตัวหนังสือชัดขึ้น หรือกรอกเองด้านล่าง')}
+ catch(x){if(me==job)say('อ่านรูปไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง หรือกรอกเองด้านล่าง')}
+};
+const unmark=e=>{const f=e.target.closest('.fld');if(f)f.classList.remove('auto')};
+body.addEventListener('input',unmark);body.addEventListener('change',unmark);
+
 const open0=openEd;
 openEd=function(item,day){
  open0(item,day);
  ed.classList.toggle('add',!item);ed.classList.remove('more');
  if(!item&&typeof ydRender=='function')ydRender([year]);
- if(!item){$('#et').textContent='เพิ่มคลาส';$('#ac_s').value=$('#ac_e').value='';label();sub()}
+ if(!item){$('#et').textContent='เพิ่มคลาส';$('#ac_s').value=$('#ac_e').value='';label();sub();job++;say(HINT);body.scrollTop=0}
+ ed.querySelectorAll('.auto').forEach(f=>f.classList.remove('auto'));
 };
 })();
