@@ -25,7 +25,7 @@ body:not(.editing) .rm-ed{display:none!important}
 .rm-x{position:fixed;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer;z-index:3}
 .rm-box .rm-x{position:sticky;float:right;top:8px;margin:8px 8px -52px 0}
 #lb{z-index:100}#lb .lbc{display:none!important}
-#lbx{right:12px;top:calc(12px + env(safe-area-inset-top,0px))}
+#lbx{border:0;background:none;box-shadow:none;font-size:28px;right:12px;top:calc(12px + env(safe-area-inset-top,0px))}
 #lbi{touch-action:none}`;
 document.head.appendChild(css);
 
