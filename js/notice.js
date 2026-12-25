@@ -3,7 +3,7 @@
 const css=document.createElement('style');
 css.textContent=`
 #nbtn{display:none!important}
-.nc-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.nc-row{display:flex;align-items:center;justify-content:flex-start;text-align:left;flex-wrap:wrap;gap:10px;margin:0 0 12px}
 .nc-row>.nt{margin:0!important;min-width:0;max-width:calc(100% - 56px);overflow-wrap:anywhere}
 .nc-wrap{position:relative;flex:none}
 .nc-wrap>button,.nc-add{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);font:inherit;cursor:pointer}
@@ -23,6 +23,7 @@ function menu(wrap){
   else if(!b.dataset.c){b.dataset.c=1;b.textContent='กดอีกครั้งเพื่อยืนยันลบ'}
   else{NT='';try{localStorage.setItem('slyth-notice','')}catch(x){}toast('ลบประกาศแล้ว');render()}};
  wrap.appendChild(m);
+ if(m.getBoundingClientRect().left<8){m.style.right='auto';m.style.left='0'} /* ข้อความสั้น: กันเมนูล้นขอบซ้าย */
 }
 function add(){
  if(page!='home'||!EDIT||$('.nc-row')||$('.nc-add'))return;
