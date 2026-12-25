@@ -1,5 +1,5 @@
 (()=>{
-const NAMES=['y1','y2','y3','y4','y5','y6','y7','opts','places','notice'];
+const NAMES=['y1','y2','y3','y4','y5','y6','y7','opts','places','notice','rules'];
 const Q=s=>document.querySelector(s);
 const msg=t=>{const e=Q('#synmsg');if(e)e.textContent=t};
 const RAW={},SEEN={},APP={},MISS={},IMGS={},dirty=new Set();
@@ -8,7 +8,7 @@ const hash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCode
 const isImg=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp|gif)/.test(v);
 const ser=v=>JSON.stringify(v,(k,x)=>{if(isImg(x)){const h=hash(x);if(!IMGS[h])NEW[h]=x;return 'dbimg:'+h}return x});
 const de=raw=>{miss=0;return JSON.parse(raw,(k,x)=>{if(typeof x=='string'&&x.startsWith('dbimg:')){const d=IMGS[x.slice(6)];if(d)return d;miss=1}return x})};
-const cur=n=>n[0]=='y'?D[+n[1]]:n=='opts'?OPTS:n=='places'?PL:NT;
+const cur=n=>n[0]=='y'?D[+n[1]]:n=='opts'?OPTS:n=='places'?PL:n=='rules'?RL:NT;
 const fit=src=>new Promise(res=>{if(src.length<=235000)return res(src);const im=new Image();im.onload=()=>{let k=Math.sqrt(235000/src.length)*.9,q=.7,out=src;const c=document.createElement('canvas');for(let t=0;t<6&&out.length>235000;t++){c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);k*=.8;q=Math.max(.5,q-.05)}res(out)};im.onerror=()=>res(src);im.src=src});
 let AUTH_ON=0,AUTHED=0,WHO=null;
 const relock=()=>{try{firebase.auth().signOut()}catch(e){}AUTHED=0;CAN=false;if(typeof EDIT!='undefined'&&EDIT)setEdit(0);toast('ไม่มีสิทธิ์แก้ไข กรุณาเข้าสู่ระบบใหม่')};
@@ -35,7 +35,7 @@ async function flush(){
  busy=0;if(dirty.size)flT=setTimeout(flush,300);
 }
 const mark=ns=>{if(!db||!READY||!CAN)return;ns.forEach(n=>dirty.add(n));clearTimeout(flT);flT=setTimeout(flush,700)};
-const KM={'slyth-sched-v2':NAMES.slice(0,7),'slyth-opts':['opts'],'slyth-places':['places'],'slyth-notice':['notice']};
+const KM={'slyth-sched-v2':NAMES.slice(0,7),'slyth-opts':['opts'],'slyth-places':['places'],'slyth-notice':['notice'],'slyth-rules':['rules']};
 const _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&KM[k])mark(KM[k])};
 const seedIfEmpty=()=>{if(READY&&CAN&&!NAMES.some(n=>RAW[n]!=null)){NAMES.forEach(n=>dirty.add(n));FORCE=1;flush()}};
@@ -50,6 +50,7 @@ function applyAll(){
   if(n[0]=='y'){if(Array.isArray(v))D[+n[1]]=v}
   else if(n=='opts'){if(v&&v.subject&&v.teacher)OPTS=v}
   else if(n=='places'){if(Array.isArray(v))PL=v}
+  else if(n=='rules'){if(Array.isArray(v))RL=v}
   else NT=typeof v=='string'?v:'';
  }
  if(any){render();try{renderPL()}catch(e){}}
