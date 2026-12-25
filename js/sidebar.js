@@ -30,7 +30,7 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side span{opacity:0;transform:translateX(-10px);transition:.25s}#side.open span{opacity:1;transform:none}
 #side hr{border:0;border-top:1px solid rgba(130,160,145,.28);margin:8px 6px}
 #side .new::after{content:"";position:absolute;left:28px;top:8px;width:8px;height:8px;border-radius:50%;background:#e5533d}
-#spop{position:fixed;z-index:9;padding:14px;border-radius:18px}#spop[hidden]{display:none}
+#spop{position:fixed;z-index:9;padding:8px;border-radius:14px}#spop #tsw{zoom:.72}#spop[hidden]{display:none}
 #side{top:12px;height:100px;width:64px;display:flex;flex-direction:column;overflow:hidden;transition:height .4s,width .28s,transform .28s}
 #side.drop{height:calc(100% - 24px)}#side.open{width:240px}body.wide{padding-left:264px}
 #side>button{flex:none}#side .smore,#side .sdrop~.smore{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -38,7 +38,7 @@ html[data-theme=light] #side,html[data-theme=light] #spop{--glass:rgba(255,255,2
 #side .smore button{flex:none;height:52px;gap:18px;padding:0 9px;font-size:16px;border-radius:16px}#side .smore svg{width:28px;height:28px}#side .smore span{line-height:1.4}
 #side .smore hr{flex:none;width:calc(100% - 12px)}#side .smore hr~hr{margin-top:auto}
 @media(max-width:640px){body.wide{padding-left:0}#side{width:248px;height:calc(100% - 24px)}#side.open{width:248px}#side.open~#sburger{visibility:hidden}}
-#ednote{left:auto!important;right:16px;z-index:7!important}
+#ednote{left:auto!important;right:16px;bottom:auto!important;top:calc(12px + env(safe-area-inset-top,0px));z-index:7!important;display:flex;align-items:center;gap:6px}body:not(.editing) #ednote{display:none}@media(min-width:641px) and (max-width:1200px){body.editing main{padding-top:56px!important}}#ednote svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:700px){#side .smore button{height:44px;margin:0}#side .smore hr{margin:4px 6px}}
 #sburger{display:none}#sburger img{width:36px;height:36px;object-fit:contain}
 @media(max-width:640px){
