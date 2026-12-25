@@ -15,7 +15,7 @@ main:has(.sx-top){max-width:720px;padding:24px 16px 120px}
 .sx-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;padding:4px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);cursor:pointer}
 .sx-b.on{background:var(--g);border-color:var(--g2);color:#fff}.sx-b>b,.sx-b>small,.sx-dots{pointer-events:none}
 .sx-y{flex-direction:row}.sx-y .tstar{width:18px;height:18px;padding:0;margin:0}.sx-y:not(.on) .tstar:not(.fav){display:none}
-.sx-dots{display:flex;gap:3px;height:6px}.sx-dots i{width:6px;height:6px;border-radius:50%;background:var(--g2)}.sx-b.on .sx-dots i{background:#fff}
+.sx-dots{height:16px;line-height:16px;font-size:12px;font-weight:700;color:var(--g2)}.sx-b.on .sx-dots{color:#fff}
 .sx-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:26px 0 12px}
 .sx-it{display:grid;grid-template-columns:52px 16px minmax(0,1fr);gap:8px;text-align:left}.sx-tm{padding-top:16px;font-weight:600;font-variant-numeric:tabular-nums}
 .sx-ln{position:relative}.sx-ln::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}.sx-ln::after{content:"";position:absolute;left:2px;top:20px;width:8px;height:8px;border-radius:50%;border:2px solid var(--g2);background:var(--bg)}
@@ -60,7 +60,7 @@ sched=function(){
  const all=D[year],l=all.filter(x=>x.day==dayi&&x.wk==wk).sort(sortT),start=(wk-1)*7;
  const next=year==MY?all.filter(x=>!x.cancel&&!past(x)).sort((a,b)=>a.wk-b.wk||a.day-b.day||a.time.localeCompare(b.time))[0]:null;
  const days=SD.map((n,i)=>{const c=all.filter(x=>x.day==i&&x.wk==wk).length,d=new Date(2026,10,16+start+i).getDate();
-  return `<div class="sx-b${i==dayi?' on':''}" data-d="${i}" role="button" aria-label="${DAYS[i]} ${c} คลาส"><small>${n}</small><b>${d}</b><span class="sx-dots">${'<i></i>'.repeat(Math.min(c,4))}</span></div>`}).join('');
+  return `<div class="sx-b${i==dayi?' on':''}" data-d="${i}" role="button" aria-label="${DAYS[i]} ${c} คลาส"><small>${n}</small><b>${d}</b><span class="sx-dots">${c?'x'+c:''}</span></div>`}).join('');
  const date=d=>new Date(2026,10,16+start+d),sel=date(dayi);
  const years=[1,2,3,4,5,6,7].map(y=>`<div class="sx-b sx-y${y==year?' on':''}" data-y="${y}" role="button" aria-label="ชั้นปี ${y}"><b>${y}</b>${STARB(y)}</div>`).join('');
  $('#m').innerHTML=`<div class="sx-top"><div><h1>ตารางเรียน</h1><div class="sx-mu">ชั้นปี ${year}${year==MY?' ★ ปีของฉัน':''}</div></div>${wbar()}</div>
