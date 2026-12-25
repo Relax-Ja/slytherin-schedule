@@ -77,7 +77,7 @@ const news=()=>{try{localStorage.setItem('slyth-seen',NT)}catch(e){}dot();sheet(
 const save=async()=>{let b=Q('#exp')||Q('#exp_home');if(!b){go('home');await new Promise(r=>setTimeout(r,400));b=Q('#exp_home')}if(b){toast('กำลังสร้างรูป…');b.click()}};
 const mine=()=>go('mine');
 const items=[['logo','Slytherin',()=>{const on=!side.classList.contains('open');if(on)drop(true);open(on)}],0,
-['search','ค้นหา'],['home','หน้าหลัก',()=>go('home')],['cal','ตารางเรียน',()=>go('schedule')],['room','ห้องเรียนต่างๆ',rooms],['star','ชั้นปีของฉัน',mine],['bell','ประกาศ',news],0,
+['search','ค้นหา'],['home','หน้าหลัก',()=>go('home')],['cal','ตารางเรียน',()=>go('schedule')],['room','ห้องเรียนต่างๆ',rooms],['star','ชั้นปีของฉัน',mine],['bell','ประกาศสำคัญ',()=>go('rules')],0,
 ['gear','จัดการการแก้ไข'],['save','บันทึกรูปภาพ',save],['moon','เปลี่ยนธีม']];
 const more=document.createElement('div'),inner=document.createElement('div');more.className='smore';more.appendChild(inner);
 const btn={};let down=0;
@@ -100,8 +100,9 @@ for(const it of items){
 if(tsw){btn.moon.appendChild(tsw);themeSw(false)}
 function themeSw(on){side.classList.toggle('themeon',on);if(tsw)tsw.tabIndex=on?0:-1;if(btn.moon)btn.moon.setAttribute('aria-expanded',on)}
 function drop(on){side.classList.toggle('drop',on);btn.drop.setAttribute('aria-expanded',on);if(!on)open(false)}
-const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule'],['star','mine'],['room','rooms']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
-const dot=()=>{const n=!!NT&&NT!==seen();btn.bell.classList.toggle('new',n);btn.drop.classList.toggle('new',n&&!side.classList.contains('drop'))};
+const mark=()=>{for(const [k,p] of [['home','home'],['cal','schedule'],['star','mine'],['room','rooms'],['bell','rules']])page==p?btn[k].setAttribute('aria-current','page'):btn[k].removeAttribute('aria-current')};
+const newest=()=>typeof RL=='undefined'?0:Math.max(0,...RL.map(x=>x.t||0));
+const dot=()=>{let v=0;try{v=+localStorage.getItem('slyth-rules-seen')||0}catch(e){}const n=page!='rules'&&newest()>v;btn.bell.classList.toggle('new',n);btn.drop.classList.toggle('new',n&&!side.classList.contains('drop'))};
 burger.onclick=e=>{e.stopPropagation();open(true)};
 document.addEventListener('click',e=>{if(e.target.id=='thm'||side.contains(e.target)||pop.contains(e.target)||sq.contains(e.target)||sg.contains(e.target))return;pop.hidden=true;sq.hidden=true;sg.hidden=true;themeSw(false);if(phone.matches&&side.classList.contains('open'))open(false);setTimeout(mark)},true);
 addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);// เปิดเว็บใหม่ให้เริ่มที่หน้าหลักเสมอ
