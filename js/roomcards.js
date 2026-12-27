@@ -29,6 +29,11 @@ css.textContent=`
 #rmp .rm-card .rm-pen{border:0;background:none;box-shadow:none;font-size:18px;text-shadow:0 0 4px #000,0 0 8px #000}
 /* ปุ่มปิดหน้ารายละเอียดสถานที่และหน้าดูรูป: ไม่มีวงกลม */
 #rmd .rm-box .rm-x,#lbx.rm-x{border:0;background:none;box-shadow:none;color:#fff;font-size:26px;text-shadow:0 0 4px #000,0 0 8px #000}
+/* ปุ่มดินสอและ ✕ ทุกหน้า: ไม่มีวงกลมหรือกรอบ (ยกเว้นหน้าต่างเพิ่มคลาส/แก้ไขรายการ #ed) */
+#m .card .rb,#m .card .rb:hover{border:0!important;background:none!important;box-shadow:none!important;text-shadow:0 0 4px rgba(0,0,0,.6)}
+#rlp .rl-box button[data-be]{border:0;background:none;box-shadow:none}
+#rg .top button[data-a=x]{border:0;background:none;box-shadow:none}
+#rlf .rl-pics button[data-rm]{border:0;background:none;box-shadow:none;font-size:20px;text-shadow:0 0 4px #000,0 0 8px #000}
 @media(prefers-reduced-motion:reduce){#rmp .rm-card,.card.sx{transition:none;translate:none!important;transform:none!important}#m .card.sx::before{transform:none!important}}`;
 document.head.appendChild(css);
 /* เอียงตามตำแหน่งเมาส์แบบต่อเนื่อง องศาน้อยเพื่อไม่ให้เวียนหัว */
