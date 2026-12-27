@@ -1,25 +1,9 @@
-/* สไตล์หน้า "กฎระเบียบและประกาศ" และแถบเมนูซ้าย */
-html body #side,html body:has(#rlp),html body #rlf{--bg:#030c08;--panel:#0b1c13;--line:#2b4636;--txt:#eef1ee;--mut:#98a89e;--g:#1d4a30;--g2:#4f9a6c;color-scheme:dark}
+/* สไตล์หน้า "กฎระเบียบและประกาศ" และภาพพื้นหลังแถบเมนูซ้าย */
+html body:has(#rlp),html body #rlf{--bg:#030c08;--panel:#0b1c13;--line:#2b4636;--txt:#eef1ee;--mut:#98a89e;--g:#1d4a30;--g2:#4f9a6c;color-scheme:dark}
 html body:has(#rlp){background:#030c08;color:var(--txt);position:relative;min-height:100vh;font-family:'Sarabun','Noto Sans Thai',sans-serif}
 
-/* ---------- แถบเมนูซ้าย ---------- */
-html body #side{left:0;top:0;height:100%;max-height:100%;border-radius:0;border:0;border-right:1px solid #24402f;padding:14px 13px;backdrop-filter:none;box-shadow:none;width:72px;background:linear-gradient(#08170f,#06120c)}
-html body #side.drop{height:100%}
-html body #side.open{width:233px;background:linear-gradient(#08170f 0,#08170f calc(100% - 700px),rgba(8,23,15,0) calc(100% - 540px)),url(../assets/ann/snake.webp?v=3) left bottom/100% auto no-repeat,#07140d}
-html body.wide{padding-left:233px}
-html body #side button.slogo{height:86px;min-height:86px;gap:16px;padding:0 0 0 8px;border:0;font:500 26px 'EB Garamond',serif}
-html body #side:not(.open) button.slogo{padding:0 4px}
-html body #side .slogo img{width:60px;height:72px}
-html body #side:not(.open) .slogo img{width:36px;height:44px}
-html body #side .sdrop{border-bottom:1px solid #2b4636;border-radius:0;height:40px;min-height:40px;margin-bottom:14px}
-html body #side .sdrop svg{width:20px;height:20px}
-html body #side .smore button{height:49px;margin:2px 0;border-radius:11px;font-size:15px;font-weight:500;gap:27px;padding:0 13px}
-html body #side .smore svg{width:28px;height:28px;stroke-width:1.7}
-html body #side:not(.open) .smore button{padding:0 8px}
-html body #side .smore button[aria-current]{background:linear-gradient(90deg,#1f5236,#153c28);border-color:#4f8a66}
-html body #side .smore hr:first-child{display:none}
-@media(min-width:641px) and (max-width:1100px){html body{padding-left:72px}html body.wide{padding-left:233px}}
-@media(max-width:640px){html body,html body.wide{padding-left:0}html body #side,html body #side.open{width:240px}}
+/* ---------- แถบเมนูซ้าย: ขนาดและการกางเมนูใช้แบบเดิม เพิ่มเฉพาะภาพงูในธีมมืด ---------- */
+html:not([data-theme=light]) body #side.drop.open{background:linear-gradient(#0a1a12 0,#0a1a12 calc(100% - 700px),rgba(10,26,18,0) calc(100% - 540px)),url(../assets/ann/snake.webp?v=3) left bottom/240px auto no-repeat,#08150e}
 
 /* ---------- พื้นหลังปราสาท ---------- */
 body:has(#rlp)::before{content:"";position:absolute;top:0;right:0;width:min(970px,100%);height:440px;pointer-events:none;background:url(../assets/ann/hero.jpg?v=3) right top/100% auto no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 58%,transparent 88%);-webkit-mask-composite:source-in;mask-composite:intersect}
