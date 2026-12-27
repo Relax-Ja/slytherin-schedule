@@ -78,7 +78,7 @@ const news=()=>{try{localStorage.setItem('slyth-seen',NT)}catch(e){}dot();sheet(
  add('แก้ไข','',edit)})};
 const save=async()=>{let b=Q('#exp')||Q('#exp_home');if(!b){go('home');await new Promise(r=>setTimeout(r,400));b=Q('#exp_home')}if(b){toast('กำลังสร้างรูป…');b.click()}};
 const mine=()=>go('mine');
-const items=[['logo','Slytherin',()=>{const on=!side.classList.contains('open');if(on)drop(true);open(on)}],0,
+const items=[['logo','Slytherin',()=>{if(!phone.matches&&!side.classList.contains('drop'))return drop(true);open(!side.classList.contains('open'))}],0,
 ['search','ค้นหา'],['home','หน้าหลัก',()=>go('home')],['cal','ตารางเรียน',()=>go('schedule')],['room','ห้องเรียนต่างๆ',rooms],['star','ชั้นปีของฉัน',mine],['bell','ประกาศสำคัญ',()=>go('rules')],0,
 ['gear','จัดการการแก้ไข'],['save','บันทึกรูปภาพ',save],['moon','เปลี่ยนธีม']];
 const more=document.createElement('div'),inner=document.createElement('div');more.className='smore';more.appendChild(inner);
@@ -111,7 +111,6 @@ addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);// เ
 if(location.hash&&location.hash!='#home')history.replaceState(null,'',location.pathname+location.search);
 if(page!='home'){go('home');scrollTo(0,0)}
 mark();dot();
-if(matchMedia('(min-width:1101px)').matches){drop(true);open(true)}
 (()=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const o=document.createElement('div'),c=document.createElement('canvas'),g=c.getContext('2d'),logo=new Image(),S=200;
