@@ -14,6 +14,8 @@ css.textContent=`
 #rmp .rm-card,.card.sx{transition:transform .25s ease-out,translate .2s,border-color .2s,box-shadow .2s}
 #rmp .rm-card:hover,#rmp .rm-card:focus-visible{translate:0 -2px;border-color:var(--g2);box-shadow:0 6px 20px rgba(63,191,108,.18)}
 .card.sx:not(.past):not(.cx):hover{border-color:var(--g2);border-left-color:var(--ac);box-shadow:0 4px 16px rgba(63,191,108,.14)}
+/* เฉพาะการ์ดห้องเรียน: ตามเมาส์ไวขึ้น */
+#rmp .rm-card{transition:transform .14s ease-out,translate .2s,border-color .2s,box-shadow .2s}
 @media(prefers-reduced-motion:reduce){#rmp .rm-card,.card.sx{transition:none;translate:none!important;transform:none!important}}`;
 document.head.appendChild(css);
 /* เอียงตามตำแหน่งเมาส์แบบต่อเนื่อง องศาน้อยเพื่อไม่ให้เวียนหัว */
