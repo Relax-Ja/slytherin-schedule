@@ -8,7 +8,7 @@
 ```
 slytherin-schedule/
 ├── index.html
-├── css/style.css
+├── css/style.css, announce.css
 ├── js/
 │   ├── utils.js            ฟังก์ชันเล็กๆ
 │   ├── firebase-config.js  ค่าตั้งค่า Firebase (ต้องแก้ ดูข้อ 2)
