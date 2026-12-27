@@ -3,6 +3,8 @@
 const SD=['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'];
 const css=document.createElement('style');
 css.textContent=`
+/* การ์ดหน้าหลัก: สีขอบเดียวกับหน้าตารางเรียน (หลัก=เขียว รอง=เหลือง) */
+.chip.t-main{border-left-color:var(--g2)}.chip.t-sec{border-left-color:#c9b97a}html[data-theme=light] .chip.t-main{border-left-color:var(--g2)}html[data-theme=light] .chip.t-sec{border-left-color:#8a7420}
 main:has(.sx-top){max-width:720px;padding:24px 16px 120px}
 .sx-top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 .sx-top>div>h1{margin:0;font-size:24px}.sx-mu{color:var(--mut);font-size:14px}
