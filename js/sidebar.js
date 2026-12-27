@@ -111,6 +111,7 @@ addEventListener('hashchange',()=>setTimeout(mark));setInterval(dot,2000);// เ
 if(location.hash&&location.hash!='#home')history.replaceState(null,'',location.pathname+location.search);
 if(page!='home'){go('home');scrollTo(0,0)}
 mark();dot();
+if(matchMedia('(min-width:1101px)').matches){drop(true);open(true)}
 (()=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const o=document.createElement('div'),c=document.createElement('canvas'),g=c.getContext('2d'),logo=new Image(),S=200;

@@ -1,4 +1,4 @@
-// หน้า "ประกาศสำคัญ": สารบัญกฎ หน้าในของแต่ละหัวข้อ เพิ่ม/แก้ไขได้ในโหมดแก้ไข (แยกจากประกาศปักหมุดหน้าหลัก)
+// หน้า "กฎระเบียบและประกาศ": สารบัญกฎ หน้าในของแต่ละหัวข้อ เพิ่ม/แก้ไขได้ในโหมดแก้ไข (แยกจากประกาศปักหมุดหน้าหลัก)
 let RL=[];
 try{const v=JSON.parse(localStorage.getItem('slyth-rules')||'[]');if(Array.isArray(v))RL=v}catch(e){}
 (()=>{
@@ -40,6 +40,19 @@ html:not([data-theme=light]) .rl-tag{color:#e6cd73}
 @media(max-width:600px){#rlf{align-items:flex-end;padding:0}#rlf .box{width:100%;border-radius:18px 18px 0 0}}`;
 document.head.appendChild(css);
 let view='',pick='',dd=false,find='',armed=false;
+/* หมวดหมู่กฎ (หัวข้อเก่าที่ยังไม่มีหมวด นับเป็นหมวดแรก) */
+const CATS=[
+ {id:'rules',name:'กฎและข้อปฏิบัติ',desc:'ข้อกำหนดและแนวทางการปฏิบัติตน<br>ภายในโรงเรียน',icon:'<path d="M32 6L6 18v4h52v-4zM10 52h44M6 58h52M14 26v22M19 26v22M30 26v22M35 26v22M46 26v22M51 26v22"/>'},
+ {id:'use',name:'ระเบียบการใช้งาน',desc:'ข้อกำหนดการใช้บริการและสิ่งอำนวยความสะดวก<br>ภายในโรงเรียน',icon:'<path d="M32 5c8 6 16 7 23 7v18c0 15-10 24-23 29C19 54 9 45 9 30V12c7 0 15-1 23-7z"/><path d="M32 20l3.500 8 8.500.8-6.500 5.700 2 8.500-7.500-4.500-7.500 4.500 2-8.500-6.500-5.700 8.500-.8z"/>'},
+ {id:'general',name:'แนวทางปฏิบัติทั่วไป',desc:'คำแนะนำและแนวทางปฏิบัติในชีวิตประจำวัน',icon:'<path d="M32 16C26 10 16 9 5 11v40c11-2 21-1 27 5 6-6 16-7 27-5V11c-11-2-21-1-27 5v40M11 20c6-1 11 0 15 2M11 28c6-1 11 0 15 2M11 36c6-1 11 0 15 2M53 20c-6-1-11 0-15 2M53 28c-6-1-11 0-15 2M53 36c-6-1-11 0-15 2"/>'},
+ {id:'special',name:'ข้อกำหนดพิเศษ',desc:'กฎระเบียบเพิ่มเติมสำหรับกิจกรรมและเหตุการณ์พิเศษ',icon:'<path d="M32 6v50M20 58h24M10 16h44M14 16L4 38h20zM50 16L40 38h20zM4 38c2 10 18 10 20 0M40 38c2 10 18 10 20 0"/>'}];
+/* ลิงก์ในกล่อง "ข้อมูลที่เกี่ยวข้อง" เป็นหัวข้อพิเศษ ไม่นับรวมในหมวด */
+const INFO={faq:'คำถามที่พบบ่อย',contact:'ติดต่อฝ่ายกิจการนักเรียน'};
+const catOf=x=>CATS.some(c=>c.id==x.cat)?x.cat:'rules';
+const topics=()=>RL.filter(x=>!INFO[x.id]).sort((a,b)=>(b.t||0)-(a.t||0));
+let cat='';
+const sv=(d,v=24)=>`<svg viewBox="0 0 ${v} ${v}" aria-hidden="true">${d}</svg>`;
+const ARW=sv('<path d="M4 12h16M13 5l7 7-7 7"/>'),CHV=sv('<path d="M9 5l7 7-7 7"/>'),DOC=sv('<path d="M5 3h10l4 4v14H5zM14 3v5h5M9 13h6M9 17h6"/>'),SPK=sv('<path d="M12 2c1.500 6 4 8.500 10 10-6 1.500-8.500 4-10 10-1.500-6-4-8.500-10-10 6-1.500 8.500-4 10-10z"/>');
 const lines=x=>String(x.body||'').split('\n').map(s=>s.trim()).filter(Boolean);
 const count=x=>lines(x).filter(s=>s[0]!='#').length;
 const day=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'numeric',year:'numeric'});
@@ -54,18 +67,35 @@ const boxesOf=x=>{if(x.boxes)return x.boxes.map(b=>({...b}));const out=[];let c=
 /* body เก็บข้อความรวมไว้ให้ค้นหาและนับข้อ */
 const textOf=bx=>bx.map(b=>'# '+b.t+'\n'+b.b.split('\n').map(s=>s.trim().replace(/^#+\s*/,'')).join('\n')).join('\n');
 const saveBoxes=(x,bx)=>store(RL.map(r=>r.id==x.id?{...r,boxes:bx,body:textOf(bx),t:Date.now()}:r));
+const row=(x,note)=>`<button type="button" class="an-row" data-v="${esc(x.id)}"><img src="assets/ann/scroll.jpg" alt=""><span class="rl-grow"><b>${esc(x.title)}</b><span class="an-meta">${note||'อัปเดตล่าสุดเมื่อ '+day(x.t)+' <i>•</i> ฝ่ายกิจการนักเรียน'}</span></span>${x.imp?'<span class="an-tag">สำคัญ</span>':''}<span class="an-go">${CHV}</span></button>`;
+const head=(t,more)=>`<div class="an-h">${SPK}<h2>${t}</h2><hr>${more||''}</div>`;
+let all=false;
 function list(){
- const q=find.trim().toLowerCase(),l=RL.filter(x=>(!pick||x.id==pick)&&(x.title+'\n'+x.body).toLowerCase().includes(q));
- $('#rl_list').innerHTML=l.map(x=>{const hit=q&&lines(x).find(s=>s.toLowerCase().includes(q));return `<button type="button" class="rl-row${x.imp?' imp':''}" data-v="${esc(x.id)}"><span class="rl-ic">${esc(x.icon)}</span><span class="rl-grow"><b>${esc(x.title)}</b><span class="rl-mu">${hit?'พบ: '+esc(hit.replace(/^[#!]\s*/,'')):count(x)+' ข้อ · อัปเดต '+day(x.t)}</span></span>${x.imp?'<span class="rl-tag">สำคัญ</span>':''}<span>›</span></button>`}).join('')||`<p class="rl-mu">${RL.length?'ไม่พบหัวข้อ':'ยังไม่มีประกาศสำคัญ'}</p>`;
+ const q=find.trim().toLowerCase(),box=$('#rl_list');
+ if(q||cat||all){
+  const l=topics().filter(x=>(!cat||catOf(x)==cat)&&(x.title+'\n'+x.body).toLowerCase().includes(q));
+  const c=CATS.find(c=>c.id==cat);
+  box.innerHTML=head(q?'ผลการค้นหา':c?c.name:'หัวข้อทั้งหมด','<button type="button" class="an-more" id="an_home">← กลับหน้าหมวดหมู่</button>')+(l.map(x=>{const hit=q&&lines(x).find(s=>s.toLowerCase().includes(q));return row(x,hit?'พบ: '+esc(hit.replace(/^[#!]\s*/,'')):'')}).join('')||`<p class="rl-mu">${q?'ไม่พบหัวข้อ':'ยังไม่มีหัวข้อในหมวดนี้'}</p>`);
+  return;
+ }
+ const l=topics();
+ box.innerHTML=head('หมวดหมู่กฎ')+`<div class="an-cats">${CATS.map(c=>`<button type="button" class="an-card an-${c.id}" data-c="${c.id}"><span class="an-ci">${sv(c.icon,64)}</span><span class="an-ct"><b>${c.name}</b><span>${c.desc}</span></span>${l.some(x=>x.imp&&catOf(x)==c.id)?'<span class="an-tag">สำคัญ</span>':''}<span class="an-arw">${ARW}</span></button>`).join('')}</div>`
+ +head('ประกาศล่าสุด',`<button type="button" class="an-more" id="an_all">ดูทั้งหมด ${ARW}</button>`)+(l.slice(0,3).map(x=>row(x)).join('')||'<p class="rl-mu">ยังไม่มีประกาศ</p>');
 }
 function draw(){
- const x=byId(view);if(pick&&!byId(pick))pick='';seen();
- if(!x){
+ const x=byId(view);seen();
+ if(!x&&INFO[view]){
+  hash('#rules-'+view);
+  $('#m').innerHTML=`<div id="rlp" class="rl-topic"><div class="rl-bar" style="margin:0 0 12px"><button type="button" id="rl_back">← กลับ</button></div><h1>${INFO[view]}</h1><p class="rl-mu">ยังไม่มีข้อมูล</p><button type="button" id="rl_badd" class="rl-ed">+ เพิ่มกล่อง</button></div>`;
+ }else if(!x){
   view='';if(page=='rules')hash('#rules');
-  const cur=byId(pick);
-  $('#m').innerHTML=`<div id="rlp"><h1>ประกาศสำคัญ</h1><input id="rl_q" type="search" placeholder="🔍 ค้นหากฎ..." aria-label="ค้นหากฎ">
-<div class="rl-chips"><button type="button" id="rl_dd" aria-expanded="${dd}">เลือกกฎ: ${esc(cur?cur.title:'ทั้งหมด')} <span class="rl-ar">›</span></button><div class="rl-opts${dd?' open':''}">${[{id:'',title:'ทั้งหมด'},...RL].filter(o=>o.id!=pick).map(o=>`<button type="button" data-p="${esc(o.id)}">${esc(o.title)}</button>`).join('')}</div></div>
-<div id="rl_list"></div><button type="button" id="rl_add" class="rl-ed">+ เพิ่มหัวข้อ</button></div>`;
+  const cur=CATS.find(c=>c.id==cat);
+  $('#m').innerHTML=`<div id="rlp" class="an-home"><div class="an-main"><div class="an-eye">REGULATIONS &amp; ANNOUNCEMENTS</div><h1>กฎระเบียบและ<em>ประกาศ</em></h1><p class="an-sub">ศูนย์รวมข้อมูล กฎข้อบังคับ และแนวทางปฏิบัติภายในโรงเรียน</p>
+<div class="an-find"><label>${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.200-4.200"/>')}<input id="rl_q" type="search" placeholder="ค้นหากฎหรือหัวข้อที่ต้องการ..." aria-label="ค้นหากฎ"></label>
+<div class="an-dd"><button type="button" id="rl_dd" aria-expanded="${dd}">${cur?cur.name:'ทุกหมวดหมู่'} ${sv('<path d="M6 9l6 6 6-6"/>')}</button><div class="an-menu"${dd?'':' hidden'}>${[{id:'',name:'ทุกหมวดหมู่'},...CATS].map(c=>`<button type="button" data-p="${c.id}">${c.name}</button>`).join('')}</div></div></div>
+<div id="rl_list"></div><button type="button" id="rl_add" class="rl-ed">+ เพิ่มหัวข้อ</button></div>
+<aside class="an-side"><img src="assets/logo.png" alt=""><q>Ambition drives us,<br>and knowledge<br>empowers us.</q><div class="an-div">${SPK}</div><h3>ข้อมูลที่เกี่ยวข้อง</h3>
+<button type="button" id="an_full">${DOC}ข้อบังคับฉบับเต็ม</button>${Object.entries(INFO).map(([k,v])=>`<button type="button" data-v="${k}">${DOC}${v}</button>`).join('')}</aside></div>`;
   const q=$('#rl_q');q.value=find;q.oninput=()=>{find=q.value;list()};list();
  }else{
   hash('#rules-'+x.id);
@@ -83,8 +113,11 @@ ${(x.imgs||[]).length?`<div class="rl-pics">${x.imgs.map((u,k)=>`<div><img src="
   if(e.target.dataset.bz){lbL=boxesOf(byId(view)).map(c=>c.img).filter(Boolean);lbShow(lbL.indexOf(e.target.getAttribute('src')));$('#lb').classList.add('on');return}
   if(e.target.dataset.z){lbL=byId(view).imgs;lbShow(+e.target.dataset.z);$('#lb').classList.add('on');return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id=='rl_dd'){dd=!dd;b.setAttribute('aria-expanded',dd);$('.rl-opts').classList.toggle('open',dd);return}
-  if(d.p!==undefined){pick=d.p;dd=false;draw()}
+  if(b.id=='rl_dd'){dd=!dd;b.setAttribute('aria-expanded',dd);$('.an-menu').hidden=!dd;return}
+  if(d.p!==undefined){cat=d.p;all=false;dd=false;draw()}
+  else if(d.c){cat=d.c;draw();scrollTo(0,0)}
+  else if(b.id=='an_all'||b.id=='an_full'){all=true;cat='';find='';draw();scrollTo(0,0)}
+  else if(b.id=='an_home'){all=false;cat='';find='';draw()}
   else if(d.v){view=d.v;armed=false;draw();scrollTo(0,0)}
   else if(d.be)boxForm(view,+d.be);else if(b.id=='rl_badd')boxForm(view,-1);
   else if(d.bd){if(armed!=='b'+d.bd){armed='b'+d.bd;draw()}else{const c=byId(view),bx=boxesOf(c);bx.splice(+d.bd,1);armed=false;if(EDIT&&saveBoxes(c,bx))toast('ลบกล่องแล้ว');draw()}}
@@ -97,23 +130,23 @@ ${(x.imgs||[]).length?`<div class="rl-pics">${x.imgs.map((u,k)=>`<div><img src="
 function form(id){
  if(!EDIT)return;const x=byId(id)||{title:'',icon:'📜',body:'',imp:false,imgs:[]};let pics=[...(x.imgs||[])];
  const o=document.createElement('div');o.className='ov on';o.id='rlf';
- o.innerHTML=`<div class="box" role="dialog" aria-label="ฟอร์มประกาศ"><h2>${id?'แก้ไขหัวข้อ':'เพิ่มหัวข้อ'}</h2><label>ชื่อหัวข้อ *<input id="rl_t"></label><label>ไอคอน<select id="rl_i">${['📜','🏰','🧹','⚠️','🪄'].map(v=>`<option>${v}</option>`).join('')}</select></label>
+ o.innerHTML=`<div class="box" role="dialog" aria-label="ฟอร์มประกาศ"><h2>${id?'แก้ไขหัวข้อ':'เพิ่มหัวข้อ'}</h2><label>ชื่อหัวข้อ *<input id="rl_t"></label><label>หมวดหมู่<select id="rl_c">${CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label><label>ไอคอน<select id="rl_i">${['📜','🏰','🧹','⚠️','🪄'].map(v=>`<option>${v}</option>`).join('')}</select></label>
 ${(x.imgs||[]).length?'<label>รูปประกอบเดิม</label><div class="rl-pics" id="rl_pre"></div>':'<div class="rl-pics" id="rl_pre" hidden></div>'}
 <label class="chk"><input type="checkbox" id="rl_imp">ติดป้ายสำคัญ (แถบสีทอง)</label><div id="rl_err" role="alert"></div><div class="rl-foot"><button type="button" id="rl_no">ยกเลิก</button><button type="button" class="go" id="rl_ok">✓ บันทึก</button></div></div>`;
  document.body.appendChild(o);
- $('#rl_t').value=x.title;$('#rl_i').value=x.icon;$('#rl_imp').checked=!!x.imp;
+ $('#rl_t').value=x.title;$('#rl_i').value=x.icon;$('#rl_c').value=id?catOf(x):(cat||'rules');$('#rl_imp').checked=!!x.imp;
  const pre=()=>$('#rl_pre').innerHTML=pics.map((u,k)=>`<div><img src="${esc(u)}" alt="รูปที่ ${k+1}"><button type="button" data-rm="${k}" aria-label="เอารูปออก">✕</button></div>`).join('');pre();
  o.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rm){pics.splice(+b.dataset.rm,1);pre()}
   else if(b.id=='rl_no')o.remove();
   else if(b.id=='rl_ok'){
-   const n={...x,id:id||Date.now().toString(36),title:$('#rl_t').value.trim(),icon:$('#rl_i').value,imp:$('#rl_imp').checked,imgs:pics,t:Date.now()};
+   const n={...x,id:id||Date.now().toString(36),title:$('#rl_t').value.trim(),icon:$('#rl_i').value,cat:$('#rl_c').value,imp:$('#rl_imp').checked,imgs:pics,t:Date.now()};
    if(!n.title){$('#rl_err').textContent='กรุณากรอกชื่อหัวข้อ';return}
    if(store(id?RL.map(r=>r.id==id?n:r):[...RL,n])){o.remove();view=n.id;pick='';toast('บันทึกแล้ว');draw();scrollTo(0,0)}
   }};
 }
 function boxForm(id,k){
- if(!EDIT)return;const x=byId(id),old=boxesOf(x)[k]||{t:'',b:'',img:''};let img=old.img,busy=0;
+ if(!EDIT)return;const x=byId(id)||{id,title:INFO[id]},old=boxesOf(x)[k]||{t:'',b:'',img:''};let img=old.img,busy=0;
  const o=document.createElement('div');o.className='ov on';o.id='rlf';
  o.innerHTML=`<div class="box" role="dialog" aria-label="ฟอร์มกล่องกฎ"><h2>${k<0?'เพิ่มกล่อง':'แก้ไขกล่อง'}</h2><label>ชื่อกล่อง *<input id="rl_bt" placeholder="เช่น กฎระเบียบ"></label>
 <label>กฎ * (บรรทัดละ 1 ข้อ · ขึ้นต้น ! = ข้อสำคัญ)<textarea id="rl_bb"></textarea></label><label>รูปของกล่องนี้ (ไม่ใส่ก็ได้)<input type="file" id="rl_bf" accept="image/*"></label><div class="rl-pics" id="rl_bp"></div>
@@ -128,7 +161,7 @@ function boxForm(id,k){
   else if(b.id=='rl_ok'){const n={t:$('#rl_bt').value.trim(),b:$('#rl_bb').value.trim(),img};
    if(!n.t||!n.b){$('#rl_err').textContent='กรุณากรอกชื่อกล่องและกฎ';return}
    if(busy){$('#rl_err').textContent='กำลังเตรียมรูป กรุณารอสักครู่';return}
-   const c=byId(id);if(!c){o.remove();return}const bx=boxesOf(c);k<0?bx.push(n):bx[k]=n;
+   let c=byId(id);if(!c){if(!INFO[id]){o.remove();return}c={id,title:INFO[id],icon:'📜',body:'',imp:false,imgs:[],t:Date.now()};if(!store([...RL,c])){return}}const bx=boxesOf(c);k<0?bx.push(n):bx[k]=n;
    if(saveBoxes(c,bx)){o.remove();toast('บันทึกแล้ว');draw()}}};
 }
 const base=render;
