@@ -8,7 +8,7 @@ button.xdel.xdel{box-sizing:border-box;display:inline-flex;align-items:center;ju
 button.xdel>*{pointer-events:none}
 .xsign{display:flex;align-items:center;justify-content:center;width:100%;transition-duration:.3s}
 .xsign svg{width:17px;height:17px}
-.xtext{position:absolute;right:0;width:0;opacity:0;overflow:hidden;white-space:nowrap;color:#fff;font-size:1.2em;font-weight:600;transition-duration:.3s}
+.xtext{position:absolute;right:0;width:0;opacity:0;overflow:hidden;white-space:nowrap;color:#fff;font-size:14px;font-weight:600;transition-duration:.3s}
 button.xdel.xdel:hover,button.xdel.xdel:focus-visible{width:125px!important;border-radius:40px!important}
 button.xdel:hover .xsign,button.xdel:focus-visible .xsign{width:30%;padding-left:20px}
 button.xdel:hover .xtext,button.xdel:focus-visible .xtext{width:70%;opacity:1;padding-right:10px}
