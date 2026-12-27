@@ -25,6 +25,8 @@ css.textContent=`
 #m .card.sx:not(.past):not(.cx)::before,#m .card.sx.sx-next:not(.past):not(.cx)::before{border-color:transparent;border-left-color:var(--ac)}
 #m .card.sx:not(.past):not(.cx):hover::before{border-color:var(--ac)}
 #m .card.sx.past,#m .card.sx.cx{border-color:transparent;border-left-color:var(--ac)}#m .card.sx.past:hover,#m .card.sx.cx:hover{border-color:var(--ac)}
+/* ปุ่มแก้ไขสถานที่: เหลือแค่ดินสอ ไม่มีวงกลม (ยังกดได้ในพื้นที่เท่าเดิม) */
+#rmp .rm-card .rm-pen{border:0;background:none;box-shadow:none;font-size:18px;text-shadow:0 0 4px #000,0 0 8px #000}
 @media(prefers-reduced-motion:reduce){#rmp .rm-card,.card.sx{transition:none;translate:none!important;transform:none!important}#m .card.sx::before{transform:none!important}}`;
 document.head.appendChild(css);
 /* เอียงตามตำแหน่งเมาส์แบบต่อเนื่อง องศาน้อยเพื่อไม่ให้เวียนหัว */
