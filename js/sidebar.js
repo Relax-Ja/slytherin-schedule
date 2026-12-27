@@ -6,6 +6,8 @@ const css=document.createElement('style');
 css.textContent=`
 header{display:none!important}
 .fabs{display:none!important}body:not(.editing) #side button.sgear{display:none}
+/* ฟันเฟืองจาก Uiverse.io โดย andrew-demchenk0: หมุนตอนชี้ */
+#side button.sgear svg{stroke-width:1.5}#side button.sgear:hover svg,#side button.sgear:focus-visible svg{animation:gspin 2s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
 #sg{position:fixed;z-index:9;min-width:190px;padding:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.35)}#sg[hidden]{display:none}
 #sg button{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 10px;background:none;color:var(--txt);border-radius:12px;text-align:left}#sg button:hover{background:rgba(120,190,145,.18)}
 #sg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -85,7 +87,7 @@ for(const it of items){
  if(!it){inner.appendChild(document.createElement('hr'));continue}
  const [k,label,run]=it,b=btn[k]=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
  b.innerHTML=(k=='logo'?'<img src="assets/logo.png" alt="">':svg(k))+'<span>'+label+'</span>';
- if(k=='gear')b.className='sgear';
+ if(k=='gear'){b.className='sgear';const g=b.querySelector('svg');g.setAttribute('viewBox','0 0 20 20');g.innerHTML='<circle cx="10" cy="10" r="2.5"/><path d="m8.39079 2.80235c.53842-1.51424 2.67991-1.51424 3.21831-.00001.3392.95358 1.4284 1.40477 2.3425.97027 1.4514-.68995 2.9657.82427 2.2758 2.27575-.4345.91407.0166 2.00334.9702 2.34248 1.5143.53842 1.5143 2.67996 0 3.21836-.9536.3391-1.4047 1.4284-.9702 2.3425.6899 1.4514-.8244 2.9656-2.2758 2.2757-.9141-.4345-2.0033.0167-2.3425.9703-.5384 1.5142-2.67989 1.5142-3.21831 0-.33914-.9536-1.4284-1.4048-2.34247-.9703-1.45148.6899-2.96571-.8243-2.27575-2.2757.43449-.9141-.01669-2.0034-.97028-2.3425-1.51422-.5384-1.51422-2.67994.00001-3.21836.95358-.33914 1.40476-1.42841.97027-2.34248-.68996-1.45148.82427-2.9657 2.27575-2.27575.91407.4345 2.00333-.01669 2.34247-.97026z"/>';}
  if(k=='logo'){b.className='slogo';b.addEventListener('pointerdown',()=>{down=Date.now()})}
  b.onclick=e=>{e.stopPropagation();
   if(k=='moon'){if(e.target.closest('#tsw'))return;sq.hidden=true;sg.hidden=true;if(!phone.matches&&!side.classList.contains('open'))open(true);themeSw(!side.classList.contains('themeon'));return}
