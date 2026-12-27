@@ -21,6 +21,10 @@ css.textContent=`
 #m .card.sx:not(.past):not(.cx):hover::before{border-color:var(--ac)}
 /* เฉพาะการ์ดห้องเรียน: ตามเมาส์ไวขึ้น */
 #rmp .rm-card{transition:transform .14s ease-out,translate .2s,border-color .2s,box-shadow .2s}
+/* ปกติมีแค่ขอบหน้าตามประเภทคลาส ขอบด้านอื่นขึ้นตอนชี้ ("ถัดไป" ดูจากป้าย) */
+#m .card.sx:not(.past):not(.cx)::before,#m .card.sx.sx-next:not(.past):not(.cx)::before{border-color:transparent;border-left-color:var(--ac)}
+#m .card.sx:not(.past):not(.cx):hover::before{border-color:var(--ac)}
+#m .card.sx.past,#m .card.sx.cx{border-color:transparent;border-left-color:var(--ac)}#m .card.sx.past:hover,#m .card.sx.cx:hover{border-color:var(--ac)}
 @media(prefers-reduced-motion:reduce){#rmp .rm-card,.card.sx{transition:none;translate:none!important;transform:none!important}#m .card.sx::before{transform:none!important}}`;
 document.head.appendChild(css);
 /* เอียงตามตำแหน่งเมาส์แบบต่อเนื่อง องศาน้อยเพื่อไม่ให้เวียนหัว */
