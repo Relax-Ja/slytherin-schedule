@@ -1,0 +1,103 @@
+/* สไตล์หน้า "กฎระเบียบและประกาศ" และแถบเมนูซ้าย */
+html body #side,html body:has(#rlp),html body #rlf{--bg:#030c08;--panel:#0b1c13;--line:#2b4636;--txt:#eef1ee;--mut:#98a89e;--g:#1d4a30;--g2:#4f9a6c;color-scheme:dark}
+html body:has(#rlp){background:#030c08;color:var(--txt);position:relative;min-height:100vh;font-family:'Sarabun','Noto Sans Thai',sans-serif}
+
+/* ---------- แถบเมนูซ้าย ---------- */
+html body #side{left:0;top:0;height:100%;max-height:100%;border-radius:0;border:0;border-right:1px solid #24402f;padding:14px 13px;backdrop-filter:none;box-shadow:none;width:72px;background:linear-gradient(#08170f,#06120c)}
+html body #side.drop{height:100%}
+html body #side.open{width:233px;background:linear-gradient(#08170f 0,#08170f calc(100% - 700px),rgba(8,23,15,0) calc(100% - 540px)),url(../assets/ann/snake.webp?v=3) left bottom/100% auto no-repeat,#07140d}
+html body.wide{padding-left:233px}
+html body #side button.slogo{height:86px;min-height:86px;gap:16px;padding:0 0 0 8px;border:0;font:500 26px 'EB Garamond',serif}
+html body #side:not(.open) button.slogo{padding:0 4px}
+html body #side .slogo img{width:60px;height:72px}
+html body #side:not(.open) .slogo img{width:36px;height:44px}
+html body #side .sdrop{border-bottom:1px solid #2b4636;border-radius:0;height:40px;min-height:40px;margin-bottom:14px}
+html body #side .sdrop svg{width:20px;height:20px}
+html body #side .smore button{height:49px;margin:2px 0;border-radius:11px;font-size:15px;font-weight:500;gap:27px;padding:0 13px}
+html body #side .smore svg{width:28px;height:28px;stroke-width:1.7}
+html body #side:not(.open) .smore button{padding:0 8px}
+html body #side .smore button[aria-current]{background:linear-gradient(90deg,#1f5236,#153c28);border-color:#4f8a66}
+html body #side .smore hr:first-child{display:none}
+@media(min-width:641px) and (max-width:1100px){html body{padding-left:72px}html body.wide{padding-left:233px}}
+@media(max-width:640px){html body,html body.wide{padding-left:0}html body #side,html body #side.open{width:240px}}
+
+/* ---------- พื้นหลังปราสาท ---------- */
+body:has(#rlp)::before{content:"";position:absolute;top:0;right:0;width:min(970px,100%);height:440px;pointer-events:none;background:url(../assets/ann/hero.jpg?v=3) right top/100% auto no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 58%,transparent 88%);-webkit-mask-composite:source-in;mask-composite:intersect}
+html body main:has(#rlp){position:relative;max-width:1376px;margin:0;padding:0 31px 40px 69px!important;box-sizing:border-box}
+html body:has(#rlp) #rlp{font-family:'Sarabun',sans-serif}
+
+/* ---------- หน้าแรกของประกาศ ---------- */
+#rlp.an-home{display:grid;grid-template-columns:minmax(0,949px) 297px;column-gap:30px;align-items:start}
+.an-main{min-width:0}
+#rlp svg,#rlf svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.an-eye{display:flex;align-items:center;gap:10px;margin-top:93px;font:500 12px 'EB Garamond',serif;letter-spacing:.2em;color:#a9b8ae}
+.an-eye::before,.an-eye::after{content:"";width:32px;height:1px;background:#6f8a79}
+.an-eye::after{width:36px}
+html body #rlp.an-home h1{font:500 58px/1.45 'Noto Serif Thai',serif;margin:11px 0 0;color:#f4f1ea}
+.an-home h1 em{color:#7fbf95;font-style:italic;display:inline-block;transform:skewX(-6deg);font-style:normal}
+.an-sub{margin:3px 0 38px;font-size:20px;color:#c9d2cc}
+.an-find{display:flex;gap:32px;align-items:center}
+.an-find label{flex:1;display:flex;align-items:center;gap:16px;height:57px;padding:0 22px;border:1px solid #41604d;border-radius:20px;background:rgba(9,28,18,.82)}
+.an-find svg{width:24px;height:24px}
+html body #rlp .an-find #rl_q{flex:1;min-width:0;margin:0;border:0;background:none;padding:0;min-height:40px;font-size:16px;outline:0;box-shadow:none}
+.an-find label:focus-within{border-color:#7fbf95}
+.an-dd{position:relative}
+html body #rlp #rl_dd{display:flex;align-items:center;justify-content:space-between;gap:14px;height:55px;min-width:157px;max-width:none;padding:0 22px 0 25px;border:1px solid #41604d;border-radius:18px;background:rgba(9,28,18,.82);box-shadow:none;font-weight:500;font-size:16px;white-space:nowrap;color:var(--txt)}
+#rlp #rl_dd svg{width:18px;height:18px}
+.an-menu{position:absolute;right:0;top:61px;z-index:5;min-width:220px;padding:6px;border:1px solid #41604d;border-radius:14px;background:#0b1c13}
+.an-menu[hidden]{display:none}
+html body #rlp .an-menu button{display:block;width:100%;border:0;background:none;text-align:left}
+html body #rlp .an-menu button:hover{background:#1d4a30}
+.an-h{display:flex;align-items:center;gap:13px;margin:37px 0 17px;margin-left:-10px}
+.an-h>svg{width:22px;height:22px;color:#e5c9a0}
+html body #rlp .an-h h2{margin:0;font:600 20px 'Noto Serif Thai',serif;color:#f4f1ea;white-space:nowrap}
+.an-h hr{flex:1;border:0;border-top:1px solid #2b4636;margin:0 0 0 13px}
+html body #rlp .an-more{display:flex;align-items:center;gap:12px;border:0;background:none;padding:0 0 0 10px;min-height:28px;font-size:15px}
+.an-more svg{width:18px;height:18px}
+.an-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:27px 26px}
+html body #rlp .an-card{position:relative;display:flex;align-items:center;gap:36px;height:160px;padding:14px 16px 14px 28px;margin:0;text-align:left;border:1px solid #385544;border-radius:13px;overflow:hidden;background-color:#0b1c13;background-position:center;background-size:cover;transition:border-color .2s,transform .2s}
+html body #rlp .an-card:hover,html body #rlp .an-card:focus-visible{border-color:#7fbf95;transform:translateY(-2px)}
+html body #rlp .an-rules{background-image:url(../assets/ann/card-rules.jpg?v=3)}html body #rlp .an-use{background-image:url(../assets/ann/card-use.jpg?v=3)}
+html body #rlp .an-general{background-image:url(../assets/ann/card-general.jpg?v=3)}html body #rlp .an-special{background-image:url(../assets/ann/card-special.jpg?v=3)}
+#rlp .an-ci svg{width:64px;height:64px;color:#b5d8bf;stroke-width:2.2}
+.an-ct{display:block;min-width:0}
+.an-ct b{display:block;font:600 20px 'Noto Serif Thai',serif;margin-bottom:8px}
+.an-ct>span{display:block;font-size:13.5px;line-height:1.65;color:#aebbb2}
+.an-arw{position:absolute;right:17px;bottom:13px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #41604d;background:rgba(5,18,11,.6)}
+.an-arw svg{width:17px;height:17px}
+.an-tag{flex:none;padding:2px 14px;border:1px solid #a58b3c;border-radius:99px;color:#e8cd72;font-size:13px;font-weight:600;background:rgba(40,32,6,.35)}
+.an-card .an-tag{position:absolute;top:19px;right:25px}
+html body #rlp .an-row{display:flex;align-items:center;gap:26px;width:100%;min-height:93px;margin:0 0 10px;padding:9px 20px 9px 22px;text-align:left;border:1px solid #385544;border-radius:13px;background:rgba(12,32,21,.85)}
+html body #rlp .an-row:hover{border-color:#7fbf95}
+.an-row>img{width:70px;height:68px;border-radius:10px;object-fit:cover}
+html body #rlp .an-row b{display:block;font:600 17px 'Noto Serif Thai',serif}
+.an-meta{display:block;font-size:14px;color:#98a89e}.an-meta i{font-style:normal;margin:0 6px}
+.an-row .an-tag{margin-right:4px}
+#rlp .an-go svg{width:20px;height:20px;display:block;stroke-width:2.2}
+.an-side{margin-top:377px;min-height:426px;box-sizing:border-box;padding:28px 24px 18px;border:1px solid #4a6b56;outline:1px solid rgba(110,150,122,.3);outline-offset:-6px;border-radius:8px;text-align:center;background:linear-gradient(#0b1f14 0,#0b1f14 calc(100% - 220px),rgba(11,31,20,0) calc(100% - 110px)),linear-gradient(90deg,rgba(8,24,16,.82) 40%,transparent 75%),url(../assets/ann/panel.jpg?v=3) right bottom/100% auto no-repeat,#0b1f14}
+.an-side>img{width:80px;height:98px;object-fit:contain}
+.an-side q{display:block;margin-top:14px;font:italic 500 18px/1.3 'EB Garamond',serif;color:#cbd5ce}
+.an-div{display:flex;align-items:center;gap:10px;margin:23px 4px 20px;color:#a9c4b2}
+.an-div::before,.an-div::after{content:"";flex:1;height:1px;background:#4a6b56}
+#rlp .an-div svg{width:14px;height:14px}
+.an-side h3{margin:0 0 10px;text-align:left;font:600 16px 'Noto Serif Thai',serif}
+html body #rlp .an-side button{display:flex;align-items:center;gap:14px;width:100%;min-height:38px;padding:0;margin:0;border:0;background:none;text-align:left;font-size:15px}
+html body #rlp .an-side button:hover{color:#8fd4a8}
+#rlp .an-side button svg{width:24px;height:24px}
+
+/* ---------- หน้าในของหัวข้อ ---------- */
+html body #rlp.rl-topic{max-width:900px;padding-top:92px}
+html body #rlp.rl-topic h1{font:500 38px/1.5 'Noto Serif Thai',serif}
+html body #rlp.rl-topic .rl-box{border-color:#385544;border-radius:13px;background:rgba(11,28,19,.9)}
+html body #rlp.rl-topic h2{font-family:'Noto Serif Thai',serif;color:#8fd4a8}
+
+@media(min-width:1500px){.an-find{width:1136px}.an-side{margin-top:376px}}
+@media(max-width:1250px){#rlp.an-home{grid-template-columns:minmax(0,1fr)}.an-side{margin:32px 0 0;min-height:0;width:100%;max-width:420px}
+ html body main:has(#rlp){padding:0 24px 40px!important}}
+@media(max-width:820px){.an-cats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){html body main:has(#rlp){padding:0 14px 40px!important}.an-eye{margin-top:76px;font-size:10px}
+ html body #rlp.an-home h1{font-size:30px}body:has(#rlp)::before{opacity:.55;height:230px;background-size:cover}.an-sub{font-size:16px;margin-bottom:20px}
+ .an-find{flex-direction:column;align-items:stretch;gap:10px}.an-find label{flex:none}.an-dd{align-self:flex-end}
+ html body #rlp .an-card{gap:18px;padding-left:18px}#rlp .an-ci svg{width:46px;height:46px}.an-ct>span br{display:none}
+ html body #rlp .an-row{gap:12px;padding:10px 12px}.an-row>img{width:44px;height:44px}
+ html body #rlp.rl-topic{padding-top:60px}}
