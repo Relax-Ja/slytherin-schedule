@@ -10,10 +10,21 @@ css.textContent=`
 #rmp .rm-cap{text-align:center;padding:36px 10px 12px}
 #rmp .rm-cap b{font-size:16px;font-weight:700;color:#eafff2}
 #rmp .rm-cap small{font-size:12px;color:#c6d3cc}
-/* ชี้เมาส์: ขอบเขียว ยกขึ้นเล็กน้อย ไม่เอียง ไม่มีแสงวิ่ง */
-#rmp .rm-card,.card.sx{transition:translate .2s,border-color .2s,box-shadow .2s}
+/* ชี้เมาส์: ขอบเขียว ยกขึ้นเล็กน้อย เอียง 3D เบาๆ ไม่มีแสงวิ่ง */
+#rmp .rm-card,.card.sx{transition:transform .25s ease-out,translate .2s,border-color .2s,box-shadow .2s}
 #rmp .rm-card:hover,#rmp .rm-card:focus-visible{translate:0 -2px;border-color:var(--g2);box-shadow:0 6px 20px rgba(63,191,108,.18)}
 .card.sx:not(.past):not(.cx):hover{border-color:var(--g2);border-left-color:var(--ac);box-shadow:0 4px 16px rgba(63,191,108,.14)}
-@media(prefers-reduced-motion:reduce){#rmp .rm-card,.card.sx{transition:none;translate:none!important}}`;
+@media(prefers-reduced-motion:reduce){#rmp .rm-card,.card.sx{transition:none;translate:none!important;transform:none!important}}`;
 document.head.appendChild(css);
+/* เอียงตามตำแหน่งเมาส์แบบต่อเนื่อง องศาน้อยเพื่อไม่ให้เวียนหัว */
+function tilt(c,x,y){
+ if(c.dataset.tilt)return;c.dataset.tilt=1;
+ c.addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const r=c.getBoundingClientRect(),u=(e.clientX-r.left)/r.width-.5,v=(e.clientY-r.top)/r.height-.5;
+  c.style.transform=`perspective(900px) rotateX(${(-v*2*x).toFixed(2)}deg) rotateY(${(u*2*y).toFixed(2)}deg)`});
+ c.addEventListener('pointerleave',()=>c.style.transform='');
+}
+const dress=()=>{document.querySelectorAll('#rmp .rm-card').forEach(c=>tilt(c,6,6));
+ document.querySelectorAll('#m .card.sx:not(.past):not(.cx)').forEach(c=>tilt(c,3,2))};
+new MutationObserver(dress).observe($('#m'),{childList:true,subtree:true});
+dress();
 })();
