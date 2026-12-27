@@ -20,15 +20,20 @@ css.textContent=`
 .fx .pt{width:3px;height:3px;border-radius:50%;background:#7dffb0;opacity:0}
 .fx .cn{width:15px;height:15px;border:2px solid rgba(192,204,197,.45);transition:.3s}
 .fx .sc{inset:0;background:linear-gradient(transparent,rgba(63,191,108,.14),transparent);transform:translateY(-100%)}
-.rm-card:is(:hover,:focus-visible) .fx :is(.gl,.gw){opacity:1}
-.rm-card:is(:hover,:focus-visible) .fx .cn{border-color:#3fbf6c;box-shadow:0 0 10px rgba(63,191,108,.55)}
-.rm-card:is(:hover,:focus-visible) .fx .ln{animation:rcLine 3s linear infinite var(--d)}
-.rm-card:is(:hover,:focus-visible) .fx .pt{animation:rcDot 2s infinite}
-.rm-card:is(:hover,:focus-visible) .fx .sc{animation:rcScan 2s linear infinite}
+:is(.rm-card,.card.sx):is(:hover,:focus-visible) .fx :is(.gl,.gw){opacity:1}
+:is(.rm-card,.card.sx):is(:hover,:focus-visible) .fx .cn{border-color:#3fbf6c;box-shadow:0 0 10px rgba(63,191,108,.55)}
+:is(.rm-card,.card.sx):is(:hover,:focus-visible) .fx .ln{animation:rcLine 3s linear infinite var(--d)}
+:is(.rm-card,.card.sx):is(:hover,:focus-visible) .fx .pt{animation:rcDot 2s infinite}
+:is(.rm-card,.card.sx):is(:hover,:focus-visible) .fx .sc{animation:rcScan 2s linear infinite}
 @keyframes rcLine{0%,100%{transform:scaleX(0);opacity:0}50%{transform:scaleX(1);opacity:1}}
 @keyframes rcDot{0%{transform:translate(0,0);opacity:0}50%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
 @keyframes rcScan{to{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){#rmp .rm-card{transform:none!important;transition:none}.fx .ln,.fx .pt,.fx .sc{display:none}}`;
+css.textContent+=`
+.card.sx{transition:transform .7s,border-color .3s;will-change:transform}
+.card.sx:hover{transition:transform .125s ease-in-out,border-color .3s;border-color:var(--g2);border-left-color:var(--ac)}
+.card.sx>.fx{border-radius:inherit}.card.sx:active{scale:.99}
+@media(prefers-reduced-motion:reduce){.card.sx{transform:none!important;transition:none}}`;
 document.head.appendChild(css);
 const at=(cls,st)=>`<i class="${cls}" style="${st}"></i>`;
 const FX='<i class="gl"></i>'
@@ -37,14 +42,17 @@ const FX='<i class="gl"></i>'
  +[['40%','20%',30,-30],['60%','80%',-30,-30],['20%','40%',15,30],['80%','60%',-15,30],['30%','60%',30,15],['70%','40%',-30,15]].map(([t,l,x,y])=>at('pt',`top:${t};left:${l};--x:${x}px;--y:${y}px`)).join('')
  +['top:10px;left:10px;border-right:0;border-bottom:0','top:10px;right:10px;border-left:0;border-bottom:0','bottom:10px;left:10px;border-right:0;border-top:0','bottom:10px;right:10px;border-left:0;border-top:0'].map(s=>at('cn',s)).join('')
  +'<i class="sc"></i>';
-const dress=()=>document.querySelectorAll('#rmp .rm-card').forEach(c=>{
- if(c.querySelector('.fx'))return;
+/* เอียงตามเมาส์เป็นตาราง 5×5 (การ์ดตารางเรียนเอียงน้อยกว่า เพื่อให้อ่านและกดปุ่มง่าย) */
+function fit(c,x,y){
+ if(c.querySelector(':scope>.fx'))return;
  const fx=document.createElement('span');fx.className='fx';fx.setAttribute('aria-hidden','true');fx.innerHTML=FX;c.appendChild(fx);
- /* เอียงตามเมาส์เป็นตาราง 5×5 เหมือนต้นแบบ */
  c.onpointermove=e=>{if(e.pointerType!='mouse')return;const r=c.getBoundingClientRect(),cell=v=>Math.max(0,Math.min(4,Math.floor(v*5)))-2;
-  c.style.transform=`perspective(800px) rotateX(${-cell((e.clientY-r.top)/r.height)*10}deg) rotateY(${cell((e.clientX-r.left)/r.width)*5}deg)`};
+  c.style.transform=`perspective(800px) rotateX(${-cell((e.clientY-r.top)/r.height)*x}deg) rotateY(${cell((e.clientX-r.left)/r.width)*y}deg)`};
  c.onpointerleave=()=>c.style.transform='';
-});
+}
+/* คลาสที่ยกเลิกหรือเลยเวลาแล้วเป็นสีเทานิ่งๆ จึงไม่ใส่เอฟเฟกต์ */
+const dress=()=>{document.querySelectorAll('#rmp .rm-card').forEach(c=>fit(c,10,5));
+ document.querySelectorAll('#m .card.sx:not(.past):not(.cx)').forEach(c=>fit(c,3,1.5))};
 new MutationObserver(dress).observe($('#m'),{childList:true,subtree:true});
 dress();
 })();
