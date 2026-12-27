@@ -2,29 +2,30 @@
 (()=>{
 const css=document.createElement('style');
 css.textContent=`
-#ed.add .edm{max-width:520px}
-#ed.add .edbody{display:flex;flex-direction:column;gap:12px}
-#ed.add .frow{display:contents}
-#ed.add .fld{margin:0;min-width:0}
-#ed.add #fw_topic{display:block;margin:0}
+#ed.sim .edm{max-width:520px}
+#ed.sim .edbody{display:flex;flex-direction:column;gap:12px}
+#ed.sim .frow{display:contents}
+#ed.sim .fld{margin:0;min-width:0;border-left:0!important;padding-left:0!important}
+#ed.sim .fld::before{display:none}
+#ed.sim #fw_topic{display:block;margin:0}
 #fw_major>.fld{order:11}
-#fw_type{order:1}#fw_subject{order:2}#fw_topic{order:3}#fw_time{order:4}#fw_teacher{order:5}#fw_loc{order:6}
+#fw_cancel{order:0}#fw_type{order:1}#fw_subject{order:2}#fw_topic{order:3}#fw_time{order:4}#fw_teacher{order:5}#fw_loc{order:6}
 #ac_more{order:7}#fw_years{order:8}#fw_day{order:9}#fw_rep{order:10}#fw_major{order:11}#fw_note{order:12}
-#ed.add:not(.more) #fw_years,#ed.add:not(.more) #fw_day,#ed.add:not(.more) #fw_rep,#ed.add:not(.more) #fw_major>.fld,#ed.add:not(.more) #fw_note{display:none!important}
+#ed.sim:not(.more) #fw_years,#ed.sim:not(.more) #fw_day,#ed.sim:not(.more) #fw_rep,#ed.sim:not(.more) #fw_major>.fld,#ed.sim:not(.more) #fw_note{display:none!important}
 #ac_more,#ac_time,#ac_pick{display:none}
 #ed.add #ac_pick{display:block;order:0}
 #ac_pick .ac_btn{display:block;font-size:16px;padding:14px;text-align:center;border:1px dashed var(--g2);border-radius:12px;background:var(--panel);color:var(--txt);cursor:pointer}
 #ac_msg{margin-top:8px;font-size:14px;color:#c9b97a}html[data-theme=light] #ac_msg{color:#6f5c12}
 #ed .fld.auto{outline:2px solid #d9b84a;outline-offset:4px;border-radius:8px}
-#ed.add #ac_more{display:block;min-height:44px;text-align:left;background:none;border:0;padding:0;color:var(--txt);cursor:pointer}
-#ed.add #fw_time>.ctl{display:none}
-#ed.add #ac_time{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ed.sim #ac_more{display:block;min-height:44px;text-align:left;background:none;border:0;padding:0;color:var(--txt);cursor:pointer}
+#ed.sim #fw_time>.ctl{display:none}
+#ed.sim #ac_time{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #ac_time label{font-size:13px;color:var(--mut)}
 #ac_time input{box-sizing:border-box;width:100%;min-height:44px;margin:4px 0 0;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--txt);font:inherit}`;
 document.head.appendChild(css);
 const ed=$('#ed'),body=ed.querySelector('.edbody');
 const more=document.createElement('button');more.type='button';more.id='ac_more';body.appendChild(more);
-const label=()=>{const on=ed.classList.contains('more');more.textContent=(on?'▾':'▸')+' เพิ่มเติม (ชั้นปี วัน สัปดาห์ หมายเหตุ)';more.setAttribute('aria-expanded',on)};
+const label=()=>{const on=ed.classList.contains('more');more.textContent=(on?'▾':'▸')+(ed.classList.contains('add')?' เพิ่มเติม (ชั้นปี วัน สัปดาห์ หมายเหตุ)':' เพิ่มเติม (ชั้นปี วัน หมายเหตุ)');more.setAttribute('aria-expanded',on)};
 more.onclick=()=>{ed.classList.toggle('more');label()};
 const box=document.createElement('div');box.id='ac_time';
 box.innerHTML='<label>เริ่ม<input type="time" id="ac_s"></label><label>จบ<input type="time" id="ac_e"></label>';
@@ -87,9 +88,15 @@ body.addEventListener('input',unmark);body.addEventListener('change',unmark);
 const open0=openEd;
 openEd=function(item,day){
  open0(item,day);
- ed.classList.toggle('add',!item);ed.classList.remove('more');
+ ed.classList.add('sim');ed.classList.toggle('add',!item);ed.classList.remove('more');
  if(!item&&typeof ydRender=='function')ydRender([year]);
  if(!item){$('#et').textContent='เพิ่มคลาส';$('#ac_s').value=$('#ac_e').value='';label();sub();job++;say(HINT);body.scrollTop=0}
+ if(item){
+  /* เติมเวลาเดิมลงช่องเริ่ม/จบ โดยไม่เปลี่ยนค่าที่บันทึกไว้จนกว่าจะแก้ */
+  const t=(String(item.time||'').match(/\d{1,2}[:.]\d{2}/g)||[]).map(v=>v.replace('.',':').padStart(5,'0'));
+  $('#ac_s').value=t[0]||'';$('#ac_e').value=t[1]||'';
+  if(item.note||item.major)ed.classList.add('more');
+  label();body.scrollTop=0}
  ed.querySelectorAll('.auto').forEach(f=>f.classList.remove('auto'));
 };
 })();
