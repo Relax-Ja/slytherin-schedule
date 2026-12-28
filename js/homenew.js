@@ -36,11 +36,12 @@ main:has(#hn)>*{position:relative}
 #m:has(#hn) .wbar .chev svg{width:18px;height:18px}
 #m .wbar .hn-today,#m .hn-all{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--txt)}
 #m tr.hn-empty{display:none}body.editing #m tr.hn-empty,#m.hn-showall tr.hn-empty{display:table-row}
+.hn-tip{padding:8px 12px;font-size:13px;color:var(--mut);text-align:left}
 .hn-note{color:var(--mut);font-size:14px;text-align:left}body.editing .hn-note{display:none}
 body.editing #m:has(#hn) .chip{border-style:dashed;border-left-style:solid;cursor:pointer}body.editing #m:has(#hn) .chip .cs::after{content:" ✎"}
 @media(max-width:860px){.hn-top{grid-template-columns:minmax(0,1fr)}.hn-go{flex-basis:100%;align-items:flex-start;margin:0;gap:8px}#hn{padding-top:64px}main:has(#hn)::before{opacity:.45;height:260px}}`;
 document.head.appendChild(css);
-const m=$('#m');let showAll=false,timer=0;
+const m=$('#m');let showAll=false,timer=0,lastMY=-1;
 const el=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d};
 const time=x=>(String(x.time).match(/\d{1,2}[:.]\d{2}/)||[''])[0];
 const at=x=>{const [h,mi]=(time(x)||'23:59').split(/[:.]/).map(Number),d=new Date(2026,10,16+(x.wk-1)*7+x.day);d.setHours(h<5?h+24:h,mi,0,0);return +d};
@@ -56,6 +57,12 @@ function nextHtml(){
 function dress(){
  const table=m.querySelector('table.ov7');
  if(page!='home'||!table||m.querySelector('#hn'))return;
+ /* ติดดาวหรือเอาดาวออก: ตารางแสดงตามปีที่ติดดาว (ยังเลือกดูปีอื่นจากรายการได้) */
+ if(MY!==lastMY){lastMY=MY;if(hy!=MY){hy=MY;hyOpen=0;render();return}}
+ const pick=m.querySelector('.ybtn>span:not(.tstar):not(.ycv)');
+ if(pick)pick.textContent=!hy?(MY?'ทุกชั้นปี':'☆ เลือกปีของฉัน'):hy==MY?'ปีของฉัน: ปี '+hy:'ชั้นปี '+hy;
+ const menu=m.querySelector('.ymenu');
+ if(menu){const tip=el('hn-tip','กด ☆ เพื่อตั้งเป็นปีของฉัน');menu.prepend(tip)}
  const head=m.firstElementChild,range=rng();
  head.id='hn';head.removeAttribute('style');
  head.innerHTML=`<div class="eye">SLYTHERIN 2015</div><h1>ตารางเรียน<em>บ้านสลิธีริน</em></h1><p>ประจำปี 2015 · สัปดาห์ที่ ${wk} · ${range}</p>`;
