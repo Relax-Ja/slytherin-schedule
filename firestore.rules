@@ -2,14 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // เขียนได้เฉพาะคนที่มีเอกสาร editors/{uid} (เพิ่มเองใน Firebase Console)
+    // ทุกคนที่ล็อกอินด้วย Discord แก้ได้
     function isEditor() {
       return request.auth != null
-          && exists(/databases/$(database)/documents/editors/$(request.auth.uid));
-    }
-
-    match /editors/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+          && request.auth.token.firebase.sign_in_provider == 'oidc.discord';
     }
 
     // ประวัติการแก้ไข: เพิ่มได้อย่างเดียว
