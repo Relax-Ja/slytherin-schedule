@@ -58,7 +58,7 @@ main:has(.sx-top)>*{position:relative}
 .sx-top h1{margin:4px 0;font:500 clamp(30px,5vw,46px)/1.4 'Noto Serif Thai',serif;text-align:left}.sx-top h1 em{font-style:normal;color:var(--g2)}
 .sx-pick{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--panel) 92%,transparent);text-align:left}
 .sx-pick .wbar{justify-content:flex-start;align-items:center;flex-wrap:nowrap;gap:6px;margin:0}
-.sx-pick .wbar .sub{display:none}
+.sx-pick .wbar .wpick{text-align:center}.sx-pick .wbar .sub{margin:0;font-size:14px;line-height:1.4;color:var(--mut)}.sx-pick .wbar .wpick h1{justify-content:center}
 .sx-pick .wbar>button.ghost{width:40px;min-height:44px;padding:0;border:0;background:none;color:var(--txt);font-size:22px}
 .sx-pick .wbar h1{display:flex;align-items:center;gap:14px;margin:0;font-size:20px;cursor:pointer}
 .sx-pick .chev{display:grid;place-items:center;width:34px;height:34px;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
@@ -95,7 +95,7 @@ sched=function(){
  const years=[1,2,3,4,5,6,7].map(y=>`<div class="sx-b sx-y${y==year?' on':''}" data-y="${y}" role="button" aria-label="ชั้นปี ${y}"><b>${y}</b>${STARB(y)}</div>`).join('');
  const here=start+dayi,later=all.filter(x=>!x.cancel&&(x.wk-1)*7+x.day>here).sort((a,b)=>a.wk-b.wk||a.day-b.day||sortT(a,b))[0];
  const empty=`<div class="sx-empty">วันนี้ไม่มีเรียน${later?`<div class="mu">คลาสถัดไป: ${DAYS[later.day]} ${esc((String(later.time).match(/\d{1,2}[:.]\d{2}/)||[''])[0])} · ${esc(later.subject)}</div><button type="button" id="sx-go">ไปดูวันนั้น ›</button>`:'<div class="mu">ยังไม่มีคลาสถัดไป</div>'}</div>`;
- $('#m').innerHTML=`<div class="sx-top"><div class="eye">SLYTHERIN 2015</div><h1>ตาราง<em>เรียน</em></h1><div class="sx-mu">ชั้นปี ${year}${year==MY?' ★ ปีของฉัน':''} · ${rng()}</div></div>
+ $('#m').innerHTML=`<div class="sx-top"><div class="eye">SLYTHERIN 2015</div><h1>ตาราง<em>เรียน</em></h1><div class="sx-mu">ชั้นปี ${year}${year==MY?' ★ ปีของฉัน':''}</div></div>
 <div class="sx-pick">${wbar()}<div class="sx-row">${days}</div><span class="sx-lab">ชั้นปี (★ ปีของฉัน)</span><div class="sx-row">${years}</div></div>
 <div class="bar" hidden><button id="exp">บันทึกตาราง</button></div>
 <div id="sched" style="padding:0"><div class="sx-head">${DAYS[dayi]} ${sel.getDate()} ${MN[sel.getMonth()]} · ${l.length?l.length+' คลาส':'ไม่มีเรียน'}</div>
